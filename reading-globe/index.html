@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Reading Globe</title>
+<meta name="claude:search" content="An interactive 3D globe of books set in real cities and small towns. Spin and zoom the world, tap a city, and browse the fiction and non-fiction set there, with authors, years and short notes. A literary atlas or map of novels and memoirs by place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:#0b1440;--ocean:#173486;--land:#f2eee4;--coral:#ff5b45;--bg:light-dark(#fbfaf6,#10121a);--ink:light-dark(#17171c,#eceae4);--mute:light-dark(#5f5e66,#a3a2ab);--line:light-dark(#e6e2d8,#262a36);--card:light-dark(#fff,#171a24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:100vh}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:64vh auto;height:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.stage{position:relative;background:radial-gradient(120% 90% at 40% 35%,#1a2a6e 0%,var(--sky) 62%,#060a24 100%);overflow:hidden;color:#f2eee4}
+#globe{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#globe:active{cursor:grabbing}
+.stage::before{content:'';position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(#0b1440d9,#0b144000);pointer-events:none;z-index:1}
+.brand{position:absolute;left:20px;top:18px;pointer-events:none;max-width:60%;z-index:2;text-shadow:0 2px 12px #0b1440}
+.brand h1{font-size:clamp(28px,4vw,44px);color:#fff}
+.brand p{margin:6px 0 0;color:#c9cde8;font-size:15px}
+.ctrl{position:absolute;left:16px;bottom:16px;display:flex;gap:8px}
+.ctrl button{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff40;background:#0b144099;color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(6px)}
+.ctrl button:hover{background:#ffffff26}
+.tools{position:absolute;right:16px;top:16px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.stage .tog{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 8px;border-radius:22px;border:1px solid #ffffff40;background:#0b1440a6;color:#fff;cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap;backdrop-filter:blur(6px)}
+.stage .tog:hover{background:#1b2a6ecc}
+.stage .sty{padding:0 14px 0 10px}
+.brand{max-width:calc(100% - 210px)!important}
+.stage.pastel{background-color:#fdf8f2;background-image:repeating-linear-gradient(90deg,#f7a8a833 0 26px,#0000 26px 52px,#9fd9a833 52px 78px,#0000 78px 104px,#a8c4f033 104px 130px,#0000 130px 156px,#ffd59a33 156px 182px,#0000 182px 208px),repeating-linear-gradient(0deg,#9fd9a833 0 26px,#0000 26px 52px,#f7a8d233 52px 78px,#0000 78px 104px,#a8c4f033 104px 130px,#0000 130px 156px,#f7a8a833 156px 182px,#0000 182px 208px);color:#3a3550}
+.stage.pastel::before{background:linear-gradient(#fdf8f2e6,#fdf8f200)}
+.stage.pastel .brand h1{color:#3a3550}
+.stage.pastel .brand p{color:#5f5a78}
+.stage.pastel .brand{text-shadow:0 1px 8px #fff}
+.stage.pastel .tog{background:#ffffffd9;color:#3a3550;border:2px solid #3a3550}
+.stage.pastel .tog:hover{background:#fff}
+.stage.pastel .ctrl button{border:2px solid #3a3550;color:#3a3550;box-shadow:0 3px 0 #3a355033;width:52px;height:52px;font-size:22px}
+.stage.pastel #zin{background:#f9c3ee}.stage.pastel #zout{background:#c6f2b8}.stage.pastel #home{background:#ffb8b8}
+.stage.pastel .hint{color:#5f5a78}
+.stage.pastel #load{color:#5f5a78}
+@media(max-width:600px){.brand{max-width:calc(100% - 170px)!important}.stage .tog{font-size:13px;height:40px}}
+.hint{position:absolute;right:16px;bottom:24px;font-size:13px;color:#aeb4d8;pointer-events:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#c9cde8;font-size:15px;pointer-events:none}
+@media(max-width:600px){.hint{display:none}.brand p{display:none}}
+</style>
+<section class="stage" id="stage">
+  <canvas id="globe" aria-label="Interactive globe of cities with books. Use the city list beside it for keyboard access."></canvas>
+  <div id="load">Loading the world…</div>
+  <div class="brand"><h1>The Reading Globe</h1><p>Spin the world, land on a city, find the books set there.</p></div>
+  <div class="tools">
+    <button id="mode" class="tog" role="switch" aria-checked="false"><span class="knob"></span>Author mode</button>
+    <button id="style" class="tog sty" aria-pressed="false" aria-label="Switch to pastel style"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7h2.1A4.3 4.3 0 0 0 21 11c0-4.4-4-8-9-8z" fill="#fff" stroke="#3a3550" stroke-width="1.4"/><circle cx="7.5" cy="11" r="1.6" fill="#f7a8d2"/><circle cx="10" cy="7" r="1.6" fill="#9fd9a8"/><circle cx="14.5" cy="7" r="1.6" fill="#a8c4f0"/><circle cx="17.5" cy="10.5" r="1.6" fill="#ffc29e"/></svg><span id="stylab">Pastel</span></button>
+  </div>
+  <div class="ctrl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="home" aria-label="Back to whole globe">⌂</button></div>
+  <div class="hint">Drag to spin · scroll or pinch to zoom · tap a dot</div>
+</section>
+
+<style>
+.panel{border-left:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column}
+@media(max-width:860px){.panel{border-left:0;border-top:1px solid var(--line);overflow:visible}}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.bar{display:flex;gap:10px;align-items:center}
+.srch{position:relative;flex:1}
+.tog .knob{width:34px;height:20px;border-radius:10px;background:#ffffff40;position:relative;transition:background .2s}
+.tog .knob::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.stage.pastel .tog .knob{background:#ddd6ea}
+.tog[aria-checked=true] .knob{background:#1fc79a}
+.tog[aria-checked=true] .knob::after{transform:translateX(14px)}
+.setin{border:0;background:none;padding:0;margin:2px 0 0;color:#14a37e;font-size:13px;font-weight:600;cursor:pointer;min-height:24px}
+.born{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.born span{font-size:13px;color:var(--mute);margin-inline-end:4px}
+.born b{font-weight:600;font-size:14px;background:light-dark(#e3f7f0,#15362d);color:light-dark(#0c6b52,#7fe3c4);padding:3px 10px;border-radius:12px}
+.srch input{width:100%;height:46px;border-radius:23px;border:1px solid var(--line);background:var(--card);padding:0 18px;font-size:16px}
+.res{position:absolute;left:0;right:0;top:52px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0003;max-height:340px;overflow:auto;display:none}
+.res.on{display:block}
+.res button{display:block;width:100%;text-align:start;border:0;background:none;padding:10px 16px;cursor:pointer;min-height:44px}
+.res button:hover,.res button:focus{background:light-dark(#f3efe6,#212535)}
+.res small{color:var(--mute);display:block;font-size:13px}
+.body{padding:22px 20px 40px}
+.body p{margin:0 0 14px}
+.stats{display:flex;gap:26px;margin:18px 0 22px}
+.stats b{display:block;font:650 34px/1 Fraunces,serif;color:var(--coral)}
+.stats span{font-size:13px;color:var(--mute)}
+.btn{height:44px;padding:0 20px;border-radius:22px;border:0;background:var(--coral);color:#fff;font-weight:600;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 13px;font-size:14px;cursor:pointer;min-height:36px}
+.chips button:hover{border-color:var(--coral)}
+.chips em{font-style:normal;color:var(--mute);font-size:12px;margin-inline-start:4px}
+.region{font-size:13px;color:var(--mute);margin:22px 0 2px;font-weight:600}
+.back{border:0;background:none;color:var(--mute);cursor:pointer;padding:0;min-height:36px;font-size:14px}
+.back:hover{color:var(--coral)}
+.city h2{font-size:clamp(36px,5vw,50px);margin-top:6px}
+.city .ctry{color:var(--mute);margin:6px 0 0}
+.jump{display:flex;gap:8px;margin:18px 0 6px}
+.jump a{flex:1;text-align:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px;font-size:14px;background:var(--card)}
+.jump a b{display:block;font:650 24px/1.1 Fraunces,serif;color:var(--coral)}
+.sec{margin-top:28px;scroll-margin-top:90px}
+.sec h3{font-size:26px;display:flex;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.sec h3 span{font:500 14px Inter,sans-serif;color:var(--mute)}
+.book{display:grid;grid-template-columns:14px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.spine{border-radius:3px;min-height:62px}
+.book h4{font:600 19px/1.2 Fraunces,serif;margin:0}
+.book .by{font-size:14px;color:var(--mute);margin:3px 0 6px}
+.book p{margin:0;font-size:15px}
+.lang{display:inline-block;font-size:12px;font-weight:600;color:var(--coral);border:1px solid currentColor;border-radius:10px;padding:0 7px;margin-inline-start:4px}
+.book a{font-size:13px;color:var(--coral);text-decoration:none;display:inline-block;margin-top:6px}
+.book a:hover{text-decoration:underline}
+.none{color:var(--mute);font-size:15px;padding:14px 0}
+.note{font-size:13px;color:var(--mute);margin-top:30px}
+</style>
+<aside class="panel" id="panel">
+  <div class="top"><div class="bar"><div class="srch"><input id="search" type="search" placeholder="Search…" autocomplete="off" aria-label="Search a city, book or author"><div class="res" id="res" role="listbox"></div></div></div></div>
+  <div class="body" id="body"></div>
+</aside>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+{
+// [name, country, region, lat, lon, fiction[[title,author,year,note]], nonfiction[...]]
+const RAW=[
+["London","United Kingdom","Europe",51.507,-0.128,[
+ ["Mrs Dalloway","Virginia Woolf",1925,"One June day in Westminster as Clarissa prepares a party, with Big Ben marking the hours."],
+ ["Great Expectations","Charles Dickens",1861,"Pip leaves the Kent marshes for a London of lawyers, debts and fog."],
+ ["White Teeth","Zadie Smith",2000,"Two families and three generations in Willesden, north-west London."],
+ ["Brick Lane","Monica Ali",2003,"Nazneen arrives from Bangladesh to an East London tower block and slowly finds her own life."],
+ ["A Study in Scarlet","Arthur Conan Doyle",1887,"Holmes and Watson meet and take rooms at 221B Baker Street."]],[
+ ["London: The Biography","Peter Ackroyd",2000,"The city told as a living body, from Roman Londinium to the present."],
+ ["The Ghost Map","Steven Johnson",2006,"How a doctor traced the 1854 Soho cholera outbreak to one water pump."]]],
+["Paris","France","Europe",48.857,2.352,[
+ ["Les Misérables","Victor Hugo",1862,"Jean Valjean, the sewers and the barricades of 1832."],
+ ["The Hunchback of Notre-Dame","Victor Hugo",1831,"Quasimodo, Esmeralda and the cathedral itself in medieval Paris."],
+ ["Giovanni's Room","James Baldwin",1956,"An American in 1950s Paris and a love affair he cannot accept."],
+ ["The Phantom of the Opera","Gaston Leroux",1910,"A masked figure haunts the cellars of the Palais Garnier."]],[
+ ["A Moveable Feast","Ernest Hemingway",1964,"Cafés, writers and being young and poor in 1920s Paris."],
+ ["Down and Out in Paris and London","George Orwell",1933,"Orwell's months as a dishwasher in Paris hotel kitchens, then tramping in England."],
+ ["Is Paris Burning?","Larry Collins & Dominique Lapierre",1965,"The race to free Paris in August 1944 before it could be destroyed."]]],
+["Dublin","Ireland","Europe",53.35,-6.26,[
+ ["Ulysses","James Joyce",1922,"Leopold Bloom walks Dublin on 16 June 1904."],
+ ["Dubliners","James Joyce",1914,"Fifteen stories of ordinary lives in the city."],
+ ["Strumpet City","James Plunkett",1969,"Dublin's poor and powerful through the 1913 Lockout."],
+ ["The Commitments","Roddy Doyle",1987,"A northside Dublin crew forms a soul band."]],[
+ ["Are You Somebody?","Nuala O'Faolain",1996,"A journalist's frank memoir of growing up in mid-century Dublin."]]],
+["Belfast","United Kingdom","Europe",54.597,-5.93,[
+ ["Milkman","Anna Burns",2018,"A girl in an unnamed city, plainly Belfast during the Troubles, followed by a paramilitary."]],[
+ ["Say Nothing","Patrick Radden Keefe",2018,"A 1972 disappearance and the story of the Troubles around it."]]],
+["Edinburgh","United Kingdom","Europe",55.953,-3.189,[
+ ["The Prime of Miss Jean Brodie","Muriel Spark",1961,"A teacher and her chosen girls at a 1930s Edinburgh school."],
+ ["Trainspotting","Irvine Welsh",1993,"Heroin, friendship and bad decisions in Leith."],
+ ["Knots and Crosses","Ian Rankin",1987,"The first Inspector Rebus case, in the city's darker streets."],
+ ["44 Scotland Street","Alexander McCall Smith",2005,"Gentle comedy among the residents of a New Town tenement."]],[
+ ["Edinburgh: Picturesque Notes","Robert Louis Stevenson",1878,"Stevenson's affectionate, sharp portrait of his home town."]]],
+["Amsterdam","Netherlands","Europe",52.37,4.9,[
+ ["The Fall","Albert Camus",1956,"A former Paris lawyer confesses to a stranger in an Amsterdam bar."],
+ ["The Miniaturist","Jessie Burton",2014,"A young bride in 1686 and a dolls' house that seems to predict the future."]],[
+ ["The Diary of a Young Girl","Anne Frank",1947,"Two years hidden in the Secret Annexe on the Prinsengracht."],
+ ["Amsterdam","Russell Shorto",2013,"How the city's canals and trade made it a home for tolerance."]]],
+["Berlin","Germany","Europe",52.52,13.405,[
+ ["Goodbye to Berlin","Christopher Isherwood",1939,"Sketches of the city as the Nazis rise; the source of Cabaret."],
+ ["Berlin Alexanderplatz","Alfred Döblin",1929,"Franz Biberkopf leaves prison into the noise of Weimar Berlin."],
+ ["Alone in Berlin","Hans Fallada",1947,"A working couple's quiet resistance with handwritten postcards."],
+ ["Go, Went, Gone","Jenny Erpenbeck",2015,"A retired professor gets to know African refugees camped in the city."]],[
+ ["Stasiland","Anna Funder",2003,"East Germans and former Stasi officers on life under surveillance."],
+ ["A Woman in Berlin","Anonymous",1954,"A diary of the city's fall to the Red Army in spring 1945."]]],
+["Vienna","Austria","Europe",48.21,16.37,[
+ ["The Third Man","Graham Greene",1950,"Black-market penicillin in a bombed, four-power city."],
+ ["Dream Story","Arthur Schnitzler",1926,"A doctor's night-long wander through Vienna's hidden desires."]],[
+ ["The World of Yesterday","Stefan Zweig",1942,"Zweig's memoir of the Vienna and Europe that vanished."],
+ ["The Hare with Amber Eyes","Edmund de Waal",2010,"A family's netsuke collection, from a Ringstrasse palace to exile."]]],
+["Prague","Czech Republic","Europe",50.075,14.437,[
+ ["The Trial","Franz Kafka",1925,"Josef K. is arrested for an unnamed crime in a city drawn from Prague."],
+ ["The Unbearable Lightness of Being","Milan Kundera",1984,"Love and politics around the 1968 Prague Spring."],
+ ["HHhH","Laurent Binet",2010,"The 1942 plot to kill Reinhard Heydrich, told with the author's doubts."]],[
+ ["Prague in Black and Gold","Peter Demetz",1997,"A thousand years of the city's peoples and history."]]],
+["Rome","Italy","Europe",41.9,12.5,[
+ ["I, Claudius","Robert Graves",1934,"The stammering emperor's account of Augustus's poisonous family."],
+ ["Imperium","Robert Harris",2006,"Cicero's climb in the late Republic, told by his secretary."],
+ ["The Marble Faun","Nathaniel Hawthorne",1860,"American artists among Rome's ruins and churches."],
+ ["The Roman Spring of Mrs. Stone","Tennessee Williams",1950,"A retired actress adrift in postwar Rome."]],[
+ ["SPQR","Mary Beard",2015,"How a small town became Rome, told with fresh evidence and wit."]]],
+["Venice","Italy","Europe",45.44,12.33,[
+ ["Death in Venice","Thomas Mann",1912,"A writer's fatal obsession in a city under quiet epidemic."],
+ ["Invisible Cities","Italo Calvino",1972,"Marco Polo describes impossible cities to Kublai Khan, all of them Venice."],
+ ["The Wings of the Dove","Henry James",1902,"A scheme hatched in London plays out in a Venetian palazzo."],
+ ["The Comfort of Strangers","Ian McEwan",1981,"A holidaying couple and a sinister local in an unnamed Venice."]],[
+ ["Venice","Jan Morris",1960,"The classic portrait of the city's history, water and people."],
+ ["The City of Falling Angels","John Berendt",2005,"The 1996 fire at La Fenice and the city's intrigues around it."]]],
+["Naples","Italy","Europe",40.85,14.27,[
+ ["My Brilliant Friend","Elena Ferrante",2011,"Lila and Elena grow up in a poor Naples neighbourhood in the 1950s."],
+ ["The Skin","Curzio Malaparte",1949,"Naples under Allied occupation, savage and surreal."]],[
+ ["Naples '44","Norman Lewis",1978,"A British intelligence officer's diary of the starving, liberated city."]]],
+["Barcelona","Spain","Europe",41.385,2.173,[
+ ["The Shadow of the Wind","Carlos Ruiz Zafón",2001,"A boy, a forgotten book and the Cemetery of Forgotten Books."],
+ ["In Diamond Square","Mercè Rodoreda",1962,"A woman's life in Gràcia across the Spanish Civil War."],
+ ["Nada","Carmen Laforet",1945,"A student's bleak year with her family on Calle de Aribau after the war."]],[
+ ["Homage to Catalonia","George Orwell",1938,"Orwell's Civil War, including the street fighting of May 1937."],
+ ["Barcelona","Robert Hughes",1992,"The city's history, art and architecture, up to Gaudí."]]],
+["Lisbon","Portugal","Europe",38.72,-9.14,[
+ ["The Year of the Death of Ricardo Reis","José Saramago",1984,"One of Pessoa's alter egos returns to a rainy Lisbon in 1936."],
+ ["Pereira Maintains","Antonio Tabucchi",1994,"A newspaper editor's slow awakening under Salazar."],
+ ["The Book of Disquiet","Fernando Pessoa",1982,"The inner life of a bookkeeper on the Rua dos Douradores."]],[
+ ["Lisbon: What the Tourist Should See","Fernando Pessoa",1925,"Pessoa's own guide to his city, written in English."]]],
+["Oslo","Norway","Europe",59.91,10.75,[
+ ["Hunger","Knut Hamsun",1890,"A starving young writer roams Kristiania, as Oslo was then called."]],[]],
+["Stockholm","Sweden","Europe",59.33,18.07,[
+ ["The Girl with the Dragon Tattoo","Stieg Larsson",2005,"A journalist and a hacker dig into an old disappearance."]],[]],
+["St Petersburg","Russia","Europe",59.93,30.34,[
+ ["Crime and Punishment","Fyodor Dostoevsky",1866,"Raskolnikov's murder and conscience in the summer heat of the Haymarket."],
+ ["Petersburg","Andrei Bely",1913,"A bomb in a sardine tin and a city of fog and geometry in 1905."],
+ ["White Nights","Fyodor Dostoevsky",1848,"A lonely dreamer meets a girl on the canals over four summer nights."],
+ ["The Idiot","Fyodor Dostoevsky",1869,"The saintly Prince Myshkin returns to Petersburg society."],
+ ["The Overcoat","Nikolai Gogol",1842,"A poor clerk saves for a new coat, and loses it."],
+ ["The Queen of Spades","Alexander Pushkin",1834,"An officer chases an old countess's secret of three winning cards."]],[
+ ["Speak, Memory","Vladimir Nabokov",1951,"Nabokov's memoir of a golden childhood in pre-revolutionary Petersburg."],
+ ["The 900 Days","Harrison Salisbury",1969,"The siege of Leningrad, 1941–44."]]],
+["Moscow","Russia","Europe",55.756,37.617,[
+ ["The Master and Margarita","Mikhail Bulgakov",1967,"The Devil visits Soviet Moscow; a story of Pontius Pilate runs alongside."],
+ ["A Gentleman in Moscow","Amor Towles",2016,"A count sentenced to live out his life in the Hotel Metropol."],
+ ["Children of the Arbat","Anatoly Rybakov",1987,"Young Muscovites in the run-up to Stalin's purges."],
+ ["Doctor Zhivago","Boris Pasternak",1957,"A doctor and poet in Moscow through revolution and civil war."],
+ ["Moscow to the End of the Line","Venedikt Yerofeyev",1973,"A drunk's comic, sad train ride out of Moscow towards Petushki."]],[
+ ["Lenin's Tomb","David Remnick",1993,"The last days of the Soviet Union, reported from Moscow."],
+ ["The House of Government","Yuri Slezkine",2017,"The Bolshevik elite in one giant apartment block across the river from the Kremlin."],
+ ["Moscow, 1937","Karl Schlögel",2008,"The city in the year of the Great Terror, month by month."]]],
+["Istanbul","Turkey","Europe",41.008,28.978,[
+ ["The Museum of Innocence","Orhan Pamuk",2008,"An obsessive love in 1970s Istanbul, and the objects that hold it."],
+ ["My Name Is Red","Orhan Pamuk",1998,"A murder among Ottoman miniaturists in 1591."],
+ ["The Bastard of Istanbul","Elif Shafak",2006,"Two families, Turkish and Armenian, and a buried past."]],[
+ ["Istanbul: Memories and the City","Orhan Pamuk",2003,"Pamuk's childhood and the city's shared melancholy, hüzün."]]],
+["Cairo","Egypt","Africa",30.044,31.236,[
+ ["Palace Walk","Naguib Mahfouz",1956,"The first of the Cairo Trilogy: a strict father and his family around 1919."],
+ ["Midaq Alley","Naguib Mahfouz",1947,"Life in one alley of old Cairo during the Second World War."],
+ ["The Yacoubian Building","Alaa Al Aswany",2002,"The residents of a faded downtown apartment block, rooftop to penthouse."]],[
+ ["Cairo: My City, Our Revolution","Ahdaf Soueif",2012,"The 2011 uprising in Tahrir Square, seen by a Cairene novelist."]]],
+["Alexandria","Egypt","Africa",31.2,29.92,[
+ ["Justine","Lawrence Durrell",1957,"The first of the Alexandria Quartet: love and intrigue in the 1930s city."]],[
+ ["Alexandria: A History and a Guide","E. M. Forster",1922,"Forster's history of the city and a walking guide to it."]]],
+["Tangier","Morocco","Africa",35.76,-5.83,[
+ ["Let It Come Down","Paul Bowles",1952,"An American bank clerk loses himself in the International Zone."],
+ ["For Bread Alone","Mohamed Choukri",1973,"An autobiographical novel of hunger and survival on Tangier's streets."]],[]],
+["Lagos","Nigeria","Africa",6.524,3.379,[
+ ["Americanah","Chimamanda Ngozi Adichie",2013,"Ifemelu leaves Lagos for America, and comes back changed."],
+ ["My Sister, the Serial Killer","Oyinkan Braithwaite",2018,"A nurse keeps cleaning up after her beautiful, deadly sister."],
+ ["Every Day Is for the Thief","Teju Cole",2007,"A young man returns home from New York and walks the city."],
+ ["GraceLand","Chris Abani",2004,"A teenage Elvis impersonator in the slums of 1980s Lagos."]],[
+ ["Lagos: A Cultural History","Kaye Whiteman",2012,"The city's growth, music and writers, from lagoon port to megacity."]]],
+["Nairobi","Kenya","Africa",-1.29,36.82,[
+ ["Going Down River Road","Meja Mwangi",1976,"A construction worker's life in 1970s Nairobi."],
+ ["Dust","Yvonne Adhiambo Owuor",2014,"A killing on a Nairobi street sends a family back into Kenya's past."]],[
+ ["One Day I Will Write About This Place","Binyavanga Wainaina",2011,"A writer's memoir of growing up in Kenya."],
+ ["It's Our Turn to Eat","Michela Wrong",2009,"A whistleblower takes on corruption in the Kenyan government."]]],
+["Johannesburg","South Africa","Africa",-26.2,28.05,[
+ ["Cry, the Beloved Country","Alan Paton",1948,"A rural priest searches the city for his son."],
+ ["Welcome to Our Hillbrow","Phaswane Mpe",2001,"Love, AIDS and migration in an inner-city district."],
+ ["Zoo City","Lauren Beukes",2010,"A noir where the guilty are bound to animal companions."]],[
+ ["Born a Crime","Trevor Noah",2016,"Growing up mixed-race in Soweto under apartheid and after."]]],
+["Cape Town","South Africa","Africa",-33.92,18.42,[
+ ["Age of Iron","J. M. Coetzee",1990,"A dying classics teacher writes to her daughter amid the township violence of the 1980s."],
+ ["Disgrace","J. M. Coetzee",1999,"A Cape Town professor's fall, and what follows on his daughter's farm."]],[]],
+["Jerusalem","Israel / Palestine","Asia",31.77,35.21,[
+ ["My Michael","Amos Oz",1968,"A young wife's inner life in 1950s Jerusalem."]],[
+ ["A Tale of Love and Darkness","Amos Oz",2002,"Oz's memoir of his childhood and his mother's death."],
+ ["Jerusalem: The Biography","Simon Sebag Montefiore",2011,"Three thousand years of the city's faiths, wars and rulers."]]],
+["Beirut","Lebanon","Asia",33.89,35.5,[
+ ["An Unnecessary Woman","Rabih Alameddine",2013,"A reclusive translator in her apartment through decades of war."],
+ ["Beirut Blues","Hanan al-Shaykh",1992,"Letters from a woman deciding whether to stay in wartime Beirut."]],[
+ ["Pity the Nation","Robert Fisk",1990,"A reporter's account of the Lebanese civil war."]]],
+["Tehran","Iran","Asia",35.69,51.39,[
+ ["My Uncle Napoleon","Iraj Pezeshkzad",1973,"A paranoid uncle sees British plots everywhere in a Tehran garden."]],[
+ ["Reading Lolita in Tehran","Azar Nafisi",2003,"A professor's secret literature class for women in the Islamic Republic."],
+ ["Persepolis","Marjane Satrapi",2000,"A graphic memoir of girlhood through the revolution and the war."]]],
+["Kabul","Afghanistan","Asia",34.53,69.17,[
+ ["The Kite Runner","Khaled Hosseini",2003,"A friendship broken in 1970s Kabul, and a return to make amends."],
+ ["A Thousand Splendid Suns","Khaled Hosseini",2007,"Two women in one household across thirty years of war."],
+ ["The Swallows of Kabul","Yasmina Khadra",2002,"Two couples under the Taliban."]],[
+ ["The Bookseller of Kabul","Åsne Seierstad",2002,"Months living with a bookseller's family after the Taliban's fall."]]],
+["Lahore","Pakistan","Asia",31.55,74.34,[
+ ["Kim","Rudyard Kipling",1901,"Opens on the Zam-Zammah gun outside the Lahore Museum."],
+ ["Moth Smoke","Mohsin Hamid",2000,"A banker's downfall in a hot, nuclear-anxious Lahore."],
+ ["Cracking India (Ice-Candy-Man)","Bapsi Sidhwa",1988,"Partition seen by a Parsi girl in Lahore."]],[
+ ["Lahore: A Sentimental Journey","Pran Nevile",1993,"Memories of the city's culture before Partition."]]],
+["Delhi","India","Asia",28.61,77.21,[
+ ["Twilight in Delhi","Ahmed Ali",1940,"An old Muslim family in the walled city as the Mughal world fades."],
+ ["The Ministry of Utmost Happiness","Arundhati Roy",2017,"Anjum makes a home in a Delhi graveyard, among others the city cast off."],
+ ["Delhi","Khushwant Singh",1990,"Six centuries of the city, told by its rulers, poets and a guide."],
+ ["The White Tiger","Aravind Adiga",2008,"A village boy becomes a Delhi rich man's driver, and plans his escape."]],[
+ ["City of Djinns","William Dalrymple",1993,"A year in Delhi, digging back through its layers of history."],
+ ["Capital","Rana Dasgupta",2014,"Delhi's new rich and the city's rush after 1991."],
+ ["Delhi: Adventures in a Megacity","Sam Miller",2008,"A long spiralling walk through the city's neighbourhoods."]]],
+["Mumbai","India","Asia",19.076,72.878,[
+ ["Midnight's Children","Salman Rushdie",1981,"Saleem, born at the stroke of Independence, grows up in Bombay."],
+ ["A Fine Balance","Rohinton Mistry",1995,"Four strangers share a flat in a city by the sea during the Emergency."],
+ ["Such a Long Journey","Rohinton Mistry",1991,"A Parsi bank clerk drawn into a political scandal in 1971."],
+ ["Sacred Games","Vikram Chandra",2006,"A Sikh police inspector and a gangster across the city's underworld."],
+ ["Shantaram","Gregory David Roberts",2003,"An escaped Australian convict in Bombay's slums and mafia."]],[
+ ["Maximum City","Suketu Mehta",2004,"Gangsters, cops, bar dancers and Bollywood in Bombay."],
+ ["Behind the Beautiful Forevers","Katherine Boo",2012,"Life in Annawadi, a slum beside the airport."]]],
+["Kolkata","India","Asia",22.57,88.36,[
+ ["The Shadow Lines","Amitav Ghosh",1988,"A family's memories joining Calcutta, Dhaka and London."],
+ ["The Lowland","Jhumpa Lahiri",2013,"Two brothers in Tollygunge, one drawn to the Naxalite movement."],
+ ["Chowringhee","Sankar",1962,"Guests and staff of a grand hotel on Calcutta's main avenue."]],[
+ ["Calcutta: Two Years in the City","Amit Chaudhuri",2013,"A novelist returns to the city he grew up in."],
+ ["The City of Joy","Dominique Lapierre",1985,"Life in a Howrah slum and the people who work there."]]],
+["Bangkok","Thailand","Asia",13.756,100.5,[
+ ["Four Reigns","Kukrit Pramoj",1953,"A woman's life from the royal court through four reigns."],
+ ["Bangkok 8","John Burdett",2003,"A devout Buddhist detective in a corrupt police force."]],[]],
+["Ho Chi Minh City","Vietnam","Asia",10.82,106.63,[
+ ["The Quiet American","Graham Greene",1955,"A British reporter and an idealistic American in 1950s Saigon."],
+ ["The Sympathizer","Viet Thanh Nguyen",2015,"A communist double agent flees Saigon's fall in 1975."]],[]],
+["Singapore","Singapore","Asia",1.35,103.82,[
+ ["The Singapore Grip","J. G. Farrell",1978,"A British trading family as Japan advances in 1942."],
+ ["Crazy Rich Asians","Kevin Kwan",2013,"A New York professor meets her boyfriend's very rich family."]],[]],
+["Manila","Philippines","Asia",14.6,120.98,[
+ ["Noli Me Tángere","José Rizal",1887,"The novel that stirred Filipinos against Spanish rule."],
+ ["Dogeaters","Jessica Hagedorn",1990,"Film stars, generals and hustlers in Marcos-era Manila."]],[]],
+["Hong Kong","China","Asia",22.32,114.17,[
+ ["The World of Suzie Wong","Richard Mason",1957,"A British painter falls for a Wan Chai bar girl."],
+ ["Tai-Pan","James Clavell",1966,"Traders fight over the new colony in 1841."]],[
+ ["Gweilo","Martin Booth",2004,"A memoir of an English boy's 1950s Hong Kong childhood."]]],
+["Shanghai","China","Asia",31.23,121.47,[
+ ["Empire of the Sun","J. G. Ballard",1984,"A boy separated from his parents when Japan takes the city."],
+ ["Man's Fate","André Malraux",1933,"Revolutionaries in the failed 1927 uprising."],
+ ["The Song of Everlasting Sorrow","Wang Anyi",1995,"A former beauty queen's life across forty years of the city."]],[
+ ["Life and Death in Shanghai","Nien Cheng",1986,"Six years in prison during the Cultural Revolution."]]],
+["Beijing","China","Asia",39.9,116.4,[
+ ["Rickshaw Boy","Lao She",1937,"A young puller's struggle to own his own rickshaw."],
+ ["Beijing Coma","Ma Jian",2008,"A student shot at Tiananmen in 1989 lies conscious in a coma."]],[
+ ["Midnight in Peking","Paul French",2011,"The 1937 murder of a young Englishwoman as Japan closes in."]]],
+["Seoul","South Korea","Asia",37.566,126.978,[
+ ["Please Look After Mom","Shin Kyung-sook",2008,"A mother goes missing at Seoul Station."],
+ ["The Vegetarian","Han Kang",2007,"A woman stops eating meat, and her family turns on her."],
+ ["Kim Jiyoung, Born 1982","Cho Nam-joo",2016,"An ordinary woman's life shaped by everyday sexism."]],[]],
+["Tokyo","Japan","Asia",35.676,139.65,[
+ ["Norwegian Wood","Haruki Murakami",1987,"A student's love and grief in late-1960s Tokyo."],
+ ["1Q84","Haruki Murakami",2009,"Two people slip into a Tokyo with two moons."],
+ ["Convenience Store Woman","Sayaka Murata",2016,"Eighteen years content behind a konbini counter."],
+ ["Tokyo Ueno Station","Yu Miri",2014,"The ghost of a homeless labourer in Ueno Park."]],[
+ ["Underground","Haruki Murakami",1997,"Interviews with survivors of the 1995 sarin attack on the subway."],
+ ["Tokyo Vice","Jake Adelstein",2009,"An American crime reporter on the yakuza beat."]]],
+["Kyoto","Japan","Asia",35.01,135.77,[
+ ["The Old Capital","Yasunari Kawabata",1962,"Twin sisters and the seasons and festivals of Kyoto."],
+ ["The Temple of the Golden Pavilion","Yukio Mishima",1956,"An acolyte's obsession with the temple's beauty, based on its 1950 burning."]],[
+ ["The Lady and the Monk","Pico Iyer",1991,"A year in Kyoto, studying Zen and falling for the city."]]],
+["Sydney","Australia","Oceania",-33.87,151.21,[
+ ["The Harp in the South","Ruth Park",1948,"An Irish-Australian family in the Surry Hills slums."],
+ ["The Secret River","Kate Grenville",2005,"A freed convict claims land on the Hawkesbury, at a terrible cost."]],[
+ ["Sydney","Delia Falconer",2010,"A personal history of the city's harbour, light and ghosts."]]],
+["Melbourne","Australia","Oceania",-37.81,144.96,[
+ ["Monkey Grip","Helen Garner",1977,"Share houses, love and addiction in inner Melbourne."],
+ ["The Slap","Christos Tsiolkas",2008,"A slap at a suburban barbecue divides friends and family."]],[]],
+["Toronto","Canada","North America",43.65,-79.38,[
+ ["In the Skin of a Lion","Michael Ondaatje",1987,"Immigrant workers building 1920s and '30s Toronto."],
+ ["Cat's Eye","Margaret Atwood",1988,"A painter returns to Toronto and to the cruelties of girlhood."]],[]],
+["Montreal","Canada","North America",45.5,-73.57,[
+ ["The Apprenticeship of Duddy Kravitz","Mordecai Richler",1959,"A hustler from St. Urbain Street wants land, at any price."],
+ ["The Tin Flute","Gabrielle Roy",1945,"A working-class family in Saint-Henri during the war."]],[]],
+["Boston","United States","North America",42.36,-71.06,[
+ ["The Bostonians","Henry James",1886,"Reformers and a young speaker fought over in 1870s Boston."]],[
+ ["Common Ground","J. Anthony Lukas",1985,"Three families during Boston's school-busing crisis."]]],
+["New York","United States","North America",40.713,-74.006,[
+ ["The Great Gatsby","F. Scott Fitzgerald",1925,"Parties on Long Island and a hot afternoon in Manhattan."],
+ ["The Age of Innocence","Edith Wharton",1920,"Old New York society in the 1870s."],
+ ["Invisible Man","Ralph Ellison",1952,"A young Black man's journey north to Harlem."],
+ ["The Catcher in the Rye","J. D. Salinger",1951,"Holden Caulfield's lost weekend in Manhattan."],
+ ["Breakfast at Tiffany's","Truman Capote",1958,"Holly Golightly in an Upper East Side brownstone."],
+ ["A Little Life","Hanya Yanagihara",2015,"Four friends over decades in the city."]],[
+ ["Here Is New York","E. B. White",1949,"A short, famous essay on the city in summer."],
+ ["Just Kids","Patti Smith",2010,"Patti Smith and Robert Mapplethorpe in the city of the late '60s and '70s."],
+ ["The Power Broker","Robert A. Caro",1974,"Robert Moses and how he reshaped New York."]]],
+["Chicago","United States","North America",41.88,-87.63,[
+ ["The Jungle","Upton Sinclair",1906,"Lithuanian immigrants in the stockyards."],
+ ["Native Son","Richard Wright",1940,"Bigger Thomas on the South Side."],
+ ["The House on Mango Street","Sandra Cisneros",1984,"Esperanza growing up in a Latino neighbourhood."],
+ ["The Adventures of Augie March","Saul Bellow",1953,"A Chicago boy's restless life of schemes."]],[
+ ["The Devil in the White City","Erik Larson",2003,"The 1893 World's Fair and a killer nearby."]]],
+["New Orleans","United States","North America",29.95,-90.07,[
+ ["A Confederacy of Dunces","John Kennedy Toole",1980,"Ignatius J. Reilly against the modern world."],
+ ["Interview with the Vampire","Anne Rice",1976,"A vampire tells his life, from 1791 Louisiana onward."],
+ ["The Awakening","Kate Chopin",1899,"A wife and mother finds a self in Creole society."]],[
+ ["Zeitoun","Dave Eggers",2009,"A Syrian-American contractor's story of Hurricane Katrina."]]],
+["Los Angeles","United States","North America",34.05,-118.24,[
+ ["The Big Sleep","Raymond Chandler",1939,"Philip Marlowe's first case among rich, rotten families."],
+ ["The Day of the Locust","Nathanael West",1939,"Hollywood's hangers-on, ending in a riot."],
+ ["Less Than Zero","Bret Easton Ellis",1985,"Rich kids drifting through an empty Christmas break."]],[
+ ["City of Quartz","Mike Davis",1990,"Power, money and fortress architecture in LA."]]],
+["San Francisco","United States","North America",37.77,-122.42,[
+ ["The Maltese Falcon","Dashiell Hammett",1930,"Sam Spade and a black bird everyone wants."],
+ ["Tales of the City","Armistead Maupin",1978,"The tenants of 28 Barbary Lane in the 1970s."],
+ ["The Joy Luck Club","Amy Tan",1989,"Four Chinese-American mothers and their daughters."]],[
+ ["Slouching Towards Bethlehem","Joan Didion",1968,"Essays, including the title piece on Haight-Ashbury in 1967."]]],
+["Mexico City","Mexico","Latin America",19.43,-99.13,[
+ ["Where the Air Is Clear","Carlos Fuentes",1958,"A many-voiced portrait of the city after the Revolution."],
+ ["The Savage Detectives","Roberto Bolaño",1998,"Young poets in 1970s Mexico City chase a vanished poet."],
+ ["Faces in the Crowd","Valeria Luiselli",2011,"A translator in Mexico City and a poet in 1920s Harlem."]],[
+ ["Down and Delirious in Mexico City","Daniel Hernandez",2011,"The city's youth subcultures, reported from inside."]]],
+["Havana","Cuba","Latin America",23.11,-82.37,[
+ ["Our Man in Havana","Graham Greene",1958,"A vacuum-cleaner salesman invents a spy network."],
+ ["Three Trapped Tigers","Guillermo Cabrera Infante",1967,"Havana nightlife before the revolution, full of wordplay."],
+ ["Dirty Havana Trilogy","Pedro Juan Gutiérrez",1998,"Survival in the city during the 1990s crisis."]],[
+ ["Waiting for Snow in Havana","Carlos Eire",2003,"A childhood ended by the revolution and exile."]]],
+["Kingston","Jamaica","Latin America",17.99,-76.79,[
+ ["A Brief History of Seven Killings","Marlon James",2014,"Many voices around the 1976 attempt on Bob Marley's life."]],[]],
+["Port of Spain","Trinidad and Tobago","Latin America",10.65,-61.51,[
+ ["Miguel Street","V. S. Naipaul",1959,"Linked stories of the characters on one street."]],[]],
+["Cartagena","Colombia","Latin America",10.39,-75.51,[
+ ["Love in the Time of Cholera","Gabriel García Márquez",1985,"A love that waits fifty years, in a Caribbean port modelled on Cartagena."]],[]],
+["Lima","Peru","Latin America",-12.05,-77.04,[
+ ["Conversation in the Cathedral","Mario Vargas Llosa",1969,"Two men talk in a bar about Peru under the Odría dictatorship."],
+ ["The Time of the Hero","Mario Vargas Llosa",1963,"Cadets at a Lima military school."]],[]],
+["Rio de Janeiro","Brazil","Latin America",-22.9,-43.17,[
+ ["Dom Casmurro","Machado de Assis",1899,"An embittered man looks back on his marriage."],
+ ["The Hour of the Star","Clarice Lispector",1977,"A poor typist from the northeast, adrift in Rio."],
+ ["City of God","Paulo Lins",1997,"Decades of gang life in a Rio housing project."]],[]],
+["Bath","United Kingdom","Europe",51.38,-2.36,[
+ ["Northanger Abbey","Jane Austen",1817,"Catherine Morland's first season in Bath, full of gothic fancies."],
+ ["Persuasion","Jane Austen",1817,"Anne Elliot meets Captain Wentworth again in Bath's drawing rooms."]],[]],
+["Lyme Regis","United Kingdom","Europe",50.725,-2.937,[
+ ["The French Lieutenant's Woman","John Fowles",1969,"A Victorian gentleman meets a mysterious woman on the Cobb."]],[]],
+["Whitby","United Kingdom","Europe",54.486,-0.615,[
+ ["Dracula","Bram Stoker",1897,"The Count comes ashore at Whitby in the form of a great dog."]],[]],
+["Oxford","United Kingdom","Europe",51.75,-1.26,[
+ ["Northern Lights","Philip Pullman",1995,"Lyra runs wild over the roofs of Jordan College in another Oxford."],
+ ["Gaudy Night","Dorothy L. Sayers",1935,"Harriet Vane investigates poison-pen letters at a women's college."],
+ ["Zuleika Dobson","Max Beerbohm",1911,"A femme fatale visits Oxford and every undergraduate falls for her."]],[]],
+["Bruges","Belgium","Europe",51.21,3.22,[
+ ["Bruges-la-Morte","Georges Rodenbach",1892,"A widower wanders the still canals and finds a double of his dead wife."]],[]],
+["Rouen","France","Europe",49.44,1.1,[
+ ["Madame Bovary","Gustave Flaubert",1857,"Emma's secret meetings with Léon in Rouen, including the famous carriage ride."]],[]],
+["Marseille","France","Europe",43.3,5.37,[
+ ["The Count of Monte Cristo","Alexandre Dumas",1844,"Edmond Dantès is betrayed in Marseille and locked in the Château d'If."],
+ ["Total Chaos","Jean-Claude Izzo",1995,"A cop investigates his friends' deaths in the city's immigrant quarters."]],[]],
+["Pamplona","Spain","Europe",42.81,-1.64,[
+ ["The Sun Also Rises","Ernest Hemingway",1926,"Expatriates go to the fiesta of San Fermín and the bullfights."]],[]],
+["Seville","Spain","Europe",37.39,-5.98,[
+ ["Carmen","Prosper Mérimée",1845,"A soldier's fatal passion for a cigar-factory worker."]],[]],
+["Granada","Spain","Europe",37.18,-3.6,[],[
+ ["Tales of the Alhambra","Washington Irving",1832,"Sketches and legends written while living in the Moorish palace."]]],
+["Florence","Italy","Europe",43.77,11.26,[
+ ["A Room with a View","E. M. Forster",1908,"Lucy Honeychurch, a pensione and a kiss in a field of violets."],
+ ["Romola","George Eliot",1863,"A scholar's daughter in Savonarola's Florence."]],[
+ ["Brunelleschi's Dome","Ross King",2000,"How the cathedral dome was built without a frame."]]],
+["Trieste","Italy","Europe",45.65,13.78,[
+ ["Zeno's Conscience","Italo Svevo",1923,"A Triestine businessman's comic, failed attempts to quit smoking."]],[
+ ["Trieste and the Meaning of Nowhere","Jan Morris",2001,"Morris's last book, on a city at the edge of everywhere."]]],
+["Lübeck","Germany","Europe",53.87,10.69,[
+ ["Buddenbrooks","Thomas Mann",1901,"Four generations of a merchant family slowly decline."]],[]],
+["Gdańsk","Poland","Europe",54.35,18.65,[
+ ["The Tin Drum","Günter Grass",1959,"Oskar refuses to grow up in interwar Danzig."]],[]],
+["Sarajevo","Bosnia and Herzegovina","Europe",43.86,18.41,[
+ ["The Cellist of Sarajevo","Steven Galloway",2008,"A cellist plays where a mortar shell killed people queueing for bread."]],[
+ ["Zlata's Diary","Zlata Filipović",1993,"A schoolgirl's diary of the siege."]]],
+["Višegrad","Bosnia and Herzegovina","Europe",43.78,19.29,[
+ ["The Bridge on the Drina","Ivo Andrić",1945,"Four centuries of a small town, told through its Ottoman bridge."]],[]],
+["Odesa","Ukraine","Europe",46.48,30.72,[
+ ["Odessa Stories","Isaac Babel",1931,"Benya Krik and the gangsters of the Moldavanka."]],[]],
+["Reykjavík","Iceland","Europe",64.15,-21.94,[
+ ["Jar City","Arnaldur Indriðason",2000,"Inspector Erlendur and a murder tied to Iceland's genetic database."]],[]],
+["Baku","Azerbaijan","Asia",40.41,49.87,[
+ ["Ali and Nino","Kurban Said",1937,"A Muslim boy and a Christian girl in Baku before the First World War."]],[]],
+["Lhasa","China (Tibet)","Asia",29.65,91.1,[],[
+ ["Seven Years in Tibet","Heinrich Harrer",1952,"An Austrian climber's escape to Lhasa and friendship with the young Dalai Lama."]]],
+["Srinagar","India","Asia",34.08,74.8,[],[
+ ["Curfewed Night","Basharat Peer",2008,"A journalist's memoir of growing up during the Kashmir conflict."]]],
+["Shimla","India","Asia",31.1,77.17,[
+ ["Plain Tales from the Hills","Rudyard Kipling",1888,"Gossip, romance and scandal in the British summer capital."]],[]],
+["Dehradun","India","Asia",30.32,78.03,[
+ ["The Room on the Roof","Ruskin Bond",1956,"Rusty runs away from his guardian into the bazaars of Dehra."]],[]],
+["Lucknow","India","Asia",26.85,80.95,[
+ ["Umrao Jan Ada","Mirza Hadi Ruswa",1899,"A courtesan tells her life in nineteenth-century Lucknow."]],[]],
+["Varanasi","India","Asia",25.32,83.01,[
+ ["Jeff in Venice, Death in Varanasi","Geoff Dyer",2009,"A journalist's second half: he drifts down to the ghats and stays."]],[
+ ["Banaras: City of Light","Diana L. Eck",1982,"The sacred geography of the city on the Ganges."]]],
+["Puducherry","India","Asia",11.94,79.81,[
+ ["Life of Pi","Yann Martel",2001,"Pi grows up in his family's zoo in Pondicherry before the shipwreck."]],[]],
+["Ayemenem","India","Asia",9.59,76.52,[
+ ["The God of Small Things","Arundhati Roy",1997,"Twins Estha and Rahel and a family's tragedy in a Kerala village."]],[]],
+["Hiroshima","Japan","Asia",34.39,132.45,[
+ ["Black Rain","Masuji Ibuse",1965,"A family's life after the bomb, built from diaries of survivors."]],[
+ ["Hiroshima","John Hersey",1946,"Six survivors on the day of the bomb and after."]]],
+["Perth","Australia","Oceania",-31.95,115.86,[
+ ["Cloudstreet","Tim Winton",1991,"Two families share a big old house for twenty years."]],[]],
+["Concord","United States","North America",42.46,-71.35,[
+ ["Little Women","Louisa May Alcott",1868,"The March sisters, based on Alcott's own family in Concord."]],[
+ ["Walden","Henry David Thoreau",1854,"Two years in a cabin by Walden Pond."]]],
+["Salem","United States","North America",42.52,-70.9,[
+ ["The House of the Seven Gables","Nathaniel Hawthorne",1851,"An old Salem house and the curse on its family."]],[]],
+["Asheville","United States","North America",35.6,-82.55,[
+ ["Look Homeward, Angel","Thomas Wolfe",1929,"Eugene Gant grows up in Altamont, Wolfe's version of Asheville."]],[]],
+["Savannah","United States","North America",32.08,-81.09,[],[
+ ["Midnight in the Garden of Good and Evil","John Berendt",1994,"A shooting in a mansion and the city's eccentrics."]]],
+["Monroeville","United States","North America",31.53,-87.32,[
+ ["To Kill a Mockingbird","Harper Lee",1960,"Scout's town of Maycomb is modelled on Lee's own Monroeville."]],[]],
+["Hannibal","United States","North America",39.71,-91.36,[
+ ["The Adventures of Tom Sawyer","Mark Twain",1876,"Tom's St. Petersburg is Twain's boyhood Hannibal on the Mississippi."]],[
+ ["Life on the Mississippi","Mark Twain",1883,"Twain's years as a river pilot, and a return trip."]]],
+["Holcomb","United States","North America",37.99,-100.99,[],[
+ ["In Cold Blood","Truman Capote",1966,"The 1959 murder of a farm family and the killers caught."]]],
+["Monterey","United States","North America",36.6,-121.89,[
+ ["Cannery Row","John Steinbeck",1945,"Doc, Mack and the boys on a street of sardine canneries."],
+ ["Tortilla Flat","John Steinbeck",1935,"Danny and his friends in the hills above Monterey."]],[]],
+["Cuernavaca","Mexico","Latin America",18.92,-99.23,[
+ ["Under the Volcano","Malcolm Lowry",1947,"A British consul's last day, the Day of the Dead, 1938."]],[]],
+["Oaxaca","Mexico","Latin America",17.07,-96.72,[],[
+ ["Oaxaca Journal","Oliver Sacks",2002,"A fern-hunting trip with amateur botanists."]]],
+["Volgograd","Russia","Europe",48.71,44.51,[
+ ["Life and Fate","Vasily Grossman",1980,"Families and soldiers around the Battle of Stalingrad; banned in the USSR."],
+ ["Stalingrad","Vasily Grossman",1952,"The prequel to Life and Fate, from the German advance to the Volga."]],[
+ ["Stalingrad","Antony Beevor",1998,"The battle of 1942–43, from both sides."]]],
+["Nizhny Novgorod","Russia","Europe",56.33,44.0,[],[
+ ["My Childhood","Maxim Gorky",1913,"Gorky's hard, vivid boyhood in his grandparents' house on the Volga."]]],
+["Yasnaya Polyana","Russia","Europe",54.07,37.52,[
+ ["The Last Station","Jay Parini",1990,"Tolstoy's final year at his estate, told by his wife, disciples and secretary."]],[]],
+["Yekaterinburg","Russia","Asia",56.84,60.6,[],[
+ ["The Last Days of the Romanovs","Helen Rappaport",2008,"The tsar's family in the Ipatiev House, July 1918."]]],
+["Magadan","Russia","Asia",59.56,150.8,[
+ ["Kolyma Tales","Varlam Shalamov",1978,"Stories of the gulag camps of Kolyma, where Shalamov spent years."]],[]],
+["Sakhalin","Russia","Asia",50.9,142.16,[],[
+ ["Sakhalin Island","Anton Chekhov",1895,"Chekhov's survey of the penal colony on the Pacific island."]]],
+["Indore","India","Asia",22.719,75.857,[
+ ["Leela Gatha: Ek Kuprasiddh Indori Aurat Ki","Laxmi Sharma",2025,"A struggling woman from a lower-middle-class Indore basti, with the city itself as a character.","Hindi"]],[
+ ["The Last Maharaja of Indore","Géraldine Lenain",2024,"Yeshwant Rao Holkar II, the modernist prince who built Manik Bagh palace; English translation, 2024."],
+ ["Town Planning towards City Development","Patrick Geddes",1918,"Geddes's report to the Holkar durbar on how Indore should grow."]]],
+["Dewas","India","Asia",22.97,76.05,[],[
+ ["The Hill of Devi","E. M. Forster",1953,"Forster's letters from his time as secretary to the Maharaja of Dewas, near Indore."]]],
+["Prayagraj","India","Asia",25.44,81.85,[
+ ["Gunahon Ka Devta","Dharamvir Bharati",1949,"Chander and Sudha's doomed love in 1940s Allahabad, one of Hindi's best-loved novels.","Hindi"]],[]],
+["Purnia","India","Asia",25.78,87.47,[
+ ["Maila Anchal","Phanishwar Nath Renu",1954,"A young doctor in Maryganj, a village in Purnea district, just after Independence.","Hindi"]],[]],
+["Bhopal","India","Asia",23.26,77.41,[
+ ["Animal's People","Indra Sinha",2007,"Life in Khaufpur, a city modelled on Bhopal, years after a chemical disaster."]],[
+ ["Five Past Midnight in Bhopal","Dominique Lapierre & Javier Moro",2001,"The night of the 1984 gas leak and the people it struck."]]],
+["Pune","India","Asia",18.52,73.86,[
+ ["Kosla","Bhalchandra Nemade",1963,"Pandurang leaves his village for college hostel life in Pune; a landmark of Marathi fiction.","Marathi"],
+ ["Ghashiram Kotwal","Vijay Tendulkar",1972,"A play about power and corruption in the Peshwas' Poona.","Marathi"]],[]],
+["Chennai","India","Asia",13.08,80.27,[
+ ["Water (Thanneer)","Ashokamitran",1973,"Two sisters on one street in Madras during the drought of the late 1960s.","Tamil"]],[
+ ["Madras Rediscovered","S. Muthiah",1981,"The standard history and guide to the city's streets and buildings."]]],
+["Kozhikode","India","Asia",11.26,75.78,[
+ ["Oru Desathinte Katha","S. K. Pottekkatt",1971,"The life of Athiranippadam, a locality modelled on the author's Kozhikode.","Malayalam"]],[]],
+["Bengaluru","India","Asia",12.97,77.59,[
+ ["Cut Like Wound","Anita Nair",2012,"Inspector Gowda hunts a killer through the city's lanes during a festival."]],[]],
+["Buenos Aires","Argentina","Latin America",-34.6,-58.38,[
+ ["Hopscotch","Julio Cortázar",1963,"A novel to read in more than one order, in Paris and Buenos Aires."],
+ ["The Aleph","Jorge Luis Borges",1949,"A point in a Buenos Aires cellar that holds the whole universe."],
+ ["On Heroes and Tombs","Ernesto Sabato",1961,"A young man, a troubled woman and an old aristocratic family."]],[]]
+];
+
+// extra books merged into cities above: city -> [fiction, nonfiction]
+const EXTRA={
+"Delhi":[[["Ek Chithda Sukh","Nirmal Verma",1979,"A boy on the edge of his cousin's Delhi theatre group in the 1960s.","Hindi"],["Mirat-ul-Uroos","Nazir Ahmad",1869,"Two sisters in a Delhi household; an early classic of the Urdu novel.","Urdu"]],[]],
+"Varanasi":[[["Kashi Ka Assi","Kashinath Singh",2002,"Talk, tea and politics at Assi Ghat, in earthy Banarasi Hindi.","Hindi"]],[]],
+"Lucknow":[[["Shatranj Ke Khiladi","Munshi Premchand",1924,"Two nobles play chess while the British take Awadh.","Hindi / Urdu"]],[["The Last King in India","Rosie Llewellyn-Jones",2014,"Wajid Ali Shah, the poet-king of Awadh, and his exile."]]],
+"Kolkata":[[["Mother of 1084","Mahasweta Devi",1974,"A mother learns about her dead son's Naxalite life.","Bengali"],["Those Days","Sunil Gangopadhyay",1981,"Nineteenth-century Calcutta and the Bengal Renaissance.","Bengali"]],[]],
+"Mumbai":[[["Bombay Stories","Saadat Hasan Manto",2012,"Manto's Urdu stories of the city's streets, studios and brothels, collected in English.","Urdu"]],[]],
+"Shimla":[[["Lal Teen Ki Chhat","Nirmal Verma",1974,"A girl's lonely adolescence in the Shimla hills.","Hindi"]],[["Imperial Simla","Pamela Kanwar",1990,"How the summer capital of British India was built and lived in."]]],
+"Oslo":[[],[["One of Us","Åsne Seierstad",2013,"The 2011 attacks in Oslo and on Utøya, and the lives they ended."]]],
+"Tangier":[[],[["Tangier: City of the Dream","Iain Finlayson",1992,"The writers and drifters of the International Zone."]]],
+"Cape Town":[[],[["Long Walk to Freedom","Nelson Mandela",1994,"Mandela's autobiography, including his years on Robben Island."]]],
+"Bangkok":[[],[["Bangkok Days","Lawrence Osborne",2009,"A wry account of expat life and the city at night."]]],
+"Ho Chi Minh City":[[],[["Dispatches","Michael Herr",1977,"The Vietnam War as reported from Saigon and the field."]]],
+"Singapore":[[],[["From Third World to First","Lee Kuan Yew",2000,"Singapore's founding prime minister on building the city-state."]]],
+"Manila":[[["Ghosts of Manila","James Hamilton-Paterson",1994,"A murder investigation through Manila's poorest districts."]],[]],
+"Seoul":[[],[["The Birth of Korean Cool","Euny Hong",2014,"How South Korea turned pop culture into a national project."]]],
+"Port of Spain":[[],[["The Middle Passage","V. S. Naipaul",1962,"Naipaul's return to Trinidad and the Caribbean."]]],
+"Cartagena":[[],[["Living to Tell the Tale","Gabriel García Márquez",2002,"García Márquez's memoir of his early years on the Caribbean coast."]]],
+"Lima":[[],[["A Fish in the Water","Mario Vargas Llosa",1993,"His Lima youth and his 1990 run for president."]]],
+"Oxford":[[],[["Oxford","Jan Morris",1965,"The city and the university, college by college."]]],
+"Gdańsk":[[],[["Peeling the Onion","Günter Grass",2006,"Grass's memoir of his Danzig boyhood and the war."]]],
+"Odesa":[[],[["Odessa","Charles King",2011,"Rise and fall of the port city on the Black Sea."]]],
+"Baku":[[],[["The Oriental","Tom Reiss",2005,"The hunt for the Baku-born author of Ali and Nino."]]],
+"Salem":[[],[["The Witches: Salem, 1692","Stacy Schiff",2015,"The witch trials, month by month."]]],
+"Monterey":[[],[["The Log from the Sea of Cortez","John Steinbeck",1951,"Steinbeck and Ed Ricketts's specimen-collecting voyage from Monterey."]]],
+"Magadan":[[],[["Journey into the Whirlwind","Eugenia Ginzburg",1967,"A teacher's arrest in 1937 and her road to the Kolyma camps."]]],
+"Prague":[[],[["Prague Winter","Madeleine Albright",2012,"Albright's family and Czechoslovakia from 1937 to 1948."]]],
+"Rome":[[],[["Rome: The Biography of a City","Christopher Hibbert",1985,"Rome from its founding to the twentieth century."]]],
+"Naples":[[],[["Gomorrah","Roberto Saviano",2006,"An insider's account of the Camorra crime system."]]],
+"Istanbul":[[["The Time Regulation Institute","Ahmet Hamdi Tanpınar",1961,"A satire of a useless bureaucracy that sets the city's clocks."]],[["Constantinople","Philip Mansel",1995,"The Ottoman capital from 1453 to 1924."]]],
+"Cairo":[[],[["Cairo: The City Victorious","Max Rodenbeck",1998,"Five thousand years of the city, told with affection."]]],
+"Alexandria":[[],[["Alexandria: City of Memory","Michael Haag",2004,"Forster, Cavafy and Durrell in the city between the wars."]]],
+"Beirut":[[],[["Beirut","Samir Kassir",2003,"A history of the city from antiquity to the civil war."]]],
+"Kabul":[[],[["The Places in Between","Rory Stewart",2004,"A walk across Afghanistan to Kabul in winter 2002."]]],
+"Lahore":[[],[["City of Sin and Splendour","Bapsi Sidhwa (ed.)",2005,"Writers on Lahore across the centuries."]]],
+"Hong Kong":[[],[["Hong Kong","Jan Morris",1988,"The last years of the British colony."]]],
+"Shanghai":[[["Shanghai Girls","Lisa See",2009,"Two sisters flee 1937 Shanghai for Los Angeles."]],[["Shanghai","Stella Dong",2000,"The rise and fall of the city's decadent treaty-port years."]]],
+"Tokyo":[[["Kokoro","Natsume Sōseki",1914,"A student and his mysterious mentor in Meiji-era Tokyo."]],[]],
+"Paris":[[["Zazie in the Metro","Raymond Queneau",1959,"A foul-mouthed girl's weekend in Paris during a metro strike."]],[]],
+"Chicago":[[],[["Boss","Mike Royko",1971,"Mayor Richard J. Daley and the Chicago machine."]]],
+"New Orleans":[[],[["Nine Lives","Dan Baum",2009,"Nine New Orleanians from Hurricane Betsy to Katrina."]]],
+"Los Angeles":[[],[["The White Album","Joan Didion",1979,"Essays on late-1960s California, many set in LA."]]],
+"Edinburgh":[[],[]],
+};
+for(const r of RAW){const x=EXTRA[r[0]];if(x){r[5].push(...x[0]);r[6].push(...x[1])}}
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const C=RAW.map(([n,c,r,lat,lon,f,nf])=>({id:slug(n),n,c,r,lat,lon,f,nf,t:f.length+nf.length}));
+const byId=Object.fromEntries(C.map(c=>[c.id,c]));
+const nBooks=C.reduce((a,c)=>a+c.t,0);
+// [place, country, region, lat, lon, authors]  — or [existingCityName, authors]
+const BIRTH=[
+["London",["Virginia Woolf","Zadie Smith","Peter Ackroyd","E. M. Forster","Robert Graves","Norman Lewis","Max Beerbohm","Jessie Burton","Simon Sebag Montefiore","Oliver Sacks","Antony Beevor","Jhumpa Lahiri","Paul French"]],
+["Portsmouth","United Kingdom","Europe",50.8,-1.09,["Charles Dickens"]],
+["Edinburgh",["Arthur Conan Doyle","Muriel Spark","Irvine Welsh","Robert Louis Stevenson"]],
+["Cardenden","United Kingdom","Europe",56.14,-3.26,["Ian Rankin"]],
+["Steventon","United Kingdom","Europe",51.23,-1.22,["Jane Austen"]],
+["Much Wenlock","United Kingdom","Europe",52.6,-2.56,["Mary Beard"]],
+["Berkhamsted","United Kingdom","Europe",51.76,-0.56,["Graham Greene"]],
+["Nottingham","United Kingdom","Europe",52.95,-1.15,["Edmund de Waal","Robert Harris"]],
+["Aldershot","United Kingdom","Europe",51.25,-0.76,["Ian McEwan"]],
+["Clevedon","United Kingdom","Europe",51.44,-2.85,["Jan Morris"]],
+["High Lane","United Kingdom","Europe",53.36,-2.07,["Christopher Isherwood"]],
+["Leigh-on-Sea","United Kingdom","Europe",51.54,0.65,["John Fowles"]],
+["Norwich","United Kingdom","Europe",52.63,1.3,["Philip Pullman"]],
+["Oxford",["Pico Iyer","Dorothy L. Sayers"]],
+["Nuneaton","United Kingdom","Europe",52.52,-1.47,["George Eliot"]],
+["Cheltenham","United Kingdom","Europe",51.9,-2.08,["Geoff Dyer"]],
+["Maidstone","United Kingdom","Europe",51.27,0.52,["Robert Fisk"]],
+["Canterbury","United Kingdom","Europe",51.28,1.08,["Rana Dasgupta"]],
+["Liverpool","United Kingdom","Europe",53.41,-2.98,["J. G. Farrell"]],
+["New Brighton","United Kingdom","Europe",53.44,-3.05,["Malcolm Lowry"]],
+["Ballater","United Kingdom","Europe",57.05,-3.04,["Patrick Geddes"]],
+["Dublin",["James Joyce","James Plunkett","Roddy Doyle","Nuala O'Faolain","Bram Stoker"]],
+["Belfast",["Anna Burns"]],
+["Paris",["Gaston Leroux","André Malraux","Laurent Binet","Prosper Mérimée","Lisa See"]],
+["Besançon","France","Europe",47.24,6.02,["Victor Hugo"]],
+["Rouen",["Gustave Flaubert"]],
+["Villers-Cotterêts","France","Europe",49.25,3.09,["Alexandre Dumas"]],
+["Marseille",["Jean-Claude Izzo"]],
+["Le Havre","France","Europe",49.49,0.11,["Raymond Queneau"]],
+["Châtelaillon-Plage","France","Europe",46.07,-1.09,["Dominique Lapierre","Larry Collins & Dominique Lapierre","Dominique Lapierre & Javier Moro"]],
+["Strasbourg","France","Europe",48.57,7.75,["Elif Shafak"]],
+["Tournai","Belgium","Europe",50.6,3.39,["Georges Rodenbach"]],
+["Brussels","Belgium","Europe",50.85,4.35,["Julio Cortázar"]],
+["Frankfurt","Germany","Europe",50.11,8.68,["Anne Frank"]],
+["Berlin",["Jenny Erpenbeck"]],
+["Greifswald","Germany","Europe",54.09,13.38,["Hans Fallada"]],
+["Lübeck",["Thomas Mann"]],
+["Gdańsk",["Günter Grass"]],
+["Szczecin","Poland","Europe",53.43,14.55,["Alfred Döblin"]],
+["Vienna",["Arthur Schnitzler","Stefan Zweig"]],
+["Hüttenberg","Austria","Europe",46.94,14.55,["Heinrich Harrer"]],
+["Prague",["Franz Kafka","Peter Demetz","Madeleine Albright"]],
+["Brno","Czech Republic","Europe",49.2,16.61,["Milan Kundera"]],
+["Trieste",["Italo Svevo"]],
+["Prato","Italy","Europe",43.88,11.1,["Curzio Malaparte"]],
+["Pisa","Italy","Europe",43.72,10.4,["Antonio Tabucchi"]],
+["Naples",["Roberto Saviano"]],
+["Barcelona",["Carlos Ruiz Zafón","Mercè Rodoreda","Carmen Laforet"]],
+["Salamanca","Spain","Europe",40.97,-5.66,["Yann Martel"]],
+["Lisbon",["Fernando Pessoa"]],
+["Azinhaga","Portugal","Europe",39.35,-8.53,["José Saramago"]],
+["Lom","Norway","Europe",61.84,8.57,["Knut Hamsun"]],
+["Oslo",["Åsne Seierstad"]],
+["Skelleftehamn","Sweden","Europe",64.68,21.23,["Stieg Larsson"]],
+["Reykjavík",["Arnaldur Indriðason"]],
+["Sarajevo",["Zlata Filipović"]],
+["Dolac","Bosnia and Herzegovina","Europe",44.22,17.67,["Ivo Andrić"]],
+["Odesa",["Isaac Babel"]],
+["Kyiv","Ukraine","Europe",50.45,30.52,["Mikhail Bulgakov"]],
+["Chernihiv","Ukraine","Europe",51.5,31.29,["Anatoly Rybakov"]],
+["Velyki Sorochyntsi","Ukraine","Europe",50.02,33.95,["Nikolai Gogol"]],
+["Berdychiv","Ukraine","Europe",49.9,28.6,["Vasily Grossman"]],
+["Chechelnyk","Ukraine","Europe",48.21,29.36,["Clarice Lispector"]],
+["Moscow",["Fyodor Dostoevsky","Andrei Bely","Boris Pasternak","Alexander Pushkin","Yuri Slezkine","Eugenia Ginzburg"]],
+["St Petersburg",["Vladimir Nabokov"]],
+["Nizhny Novgorod",["Maxim Gorky"]],
+["Vologda","Russia","Europe",59.22,39.89,["Varlam Shalamov"]],
+["Taganrog","Russia","Europe",47.21,38.94,["Anton Chekhov"]],
+["Istanbul",["Orhan Pamuk","Ahmet Hamdi Tanpınar"]],
+["Cairo",["Naguib Mahfouz","Alaa Al Aswany","Ahdaf Soueif"]],
+["Mondovi (Dréan)","Algeria","Africa",36.68,7.75,["Albert Camus"]],
+["Kenadsa","Algeria","Africa",31.56,-2.42,["Yasmina Khadra"]],
+["Beni Chiker","Morocco","Africa",35.2,-2.95,["Mohamed Choukri"]],
+["Lagos",["Oyinkan Braithwaite"]],
+["Enugu","Nigeria","Africa",6.45,7.5,["Chimamanda Ngozi Adichie"]],
+["Afikpo","Nigeria","Africa",5.89,7.94,["Chris Abani"]],
+["Nairobi",["Yvonne Adhiambo Owuor"]],
+["Nanyuki","Kenya","Africa",0.01,37.07,["Meja Mwangi"]],
+["Nakuru","Kenya","Africa",-0.3,36.07,["Binyavanga Wainaina"]],
+["Johannesburg",["Lauren Beukes","Trevor Noah"]],
+["Mvezo","South Africa","Africa",-31.97,28.53,["Nelson Mandela"]],
+["Pietermaritzburg","South Africa","Africa",-29.6,30.38,["Alan Paton"]],
+["Cape Town",["J. M. Coetzee"]],
+["Bulawayo","Zimbabwe","Africa",-20.15,28.58,["Alexander McCall Smith"]],
+["Jerusalem",["Amos Oz"]],
+["Amman","Jordan","Asia",31.95,35.93,["Rabih Alameddine"]],
+["Beirut",["Hanan al-Shaykh","Samir Kassir"]],
+["Tehran",["Iraj Pezeshkzad","Azar Nafisi"]],
+["Rasht","Iran","Asia",37.28,49.58,["Marjane Satrapi"]],
+["Kabul",["Khaled Hosseini"]],
+["Lahore",["Mohsin Hamid","Pran Nevile"]],
+["Karachi","Pakistan","Asia",24.86,67.0,["Bapsi Sidhwa","Bapsi Sidhwa (ed.)"]],
+["Hadali","Pakistan","Asia",32.3,72.2,["Khushwant Singh"]],
+["Delhi",["Ahmed Ali","Vikram Chandra"]],
+["Mumbai",["Rudyard Kipling","Salman Rushdie","Rohinton Mistry","Indra Sinha","Vijay Tendulkar"]],
+["Kolkata",["Suketu Mehta","Amitav Ghosh","Amit Chaudhuri"]],
+["Chennai",["Aravind Adiga"]],
+["Shimla",["Nirmal Verma"]],
+["Prayagraj",["Dharamvir Bharati"]],
+["Kozhikode",["S. K. Pottekkatt"]],
+["Lucknow",["Mirza Hadi Ruswa"]],
+["Motihari","India","Asia",26.65,84.92,["George Orwell"]],
+["Jalandhar","India","Asia",31.33,75.58,["Lawrence Durrell"]],
+["Shillong","India","Asia",25.58,91.89,["Arundhati Roy"]],
+["Kasauli","India","Asia",30.9,76.97,["Ruskin Bond"]],
+["Lamhi","India","Asia",25.29,82.92,["Munshi Premchand"]],
+["Aurahi Hingna","India","Asia",26.15,87.45,["Phanishwar Nath Renu"]],
+["Samrala","India","Asia",30.84,76.19,["Saadat Hasan Manto"]],
+["Secunderabad","India","Asia",17.44,78.5,["Ashokamitran"]],
+["Sangvi","India","Asia",21.17,75.69,["Bhalchandra Nemade"]],
+["Dhaka","Bangladesh","Asia",23.81,90.41,["Monica Ali","Mahasweta Devi"]],
+["Faridpur","Bangladesh","Asia",23.6,89.84,["Sunil Gangopadhyay"]],
+["Colombo","Sri Lanka","Asia",6.93,79.86,["Michael Ondaatje"]],
+["Buôn Ma Thuột","Vietnam","Asia",12.67,108.04,["Viet Thanh Nguyen"]],
+["Singapore",["Kevin Kwan","Lee Kuan Yew"]],
+["Manila",["Jessica Hagedorn"]],
+["Calamba","Philippines","Asia",14.21,121.17,["José Rizal"]],
+["Hong Kong",["Rory Stewart"]],
+["Shanghai",["J. G. Ballard"]],
+["Beijing",["Nien Cheng","Lao She"]],
+["Nanjing","China","Asia",32.06,118.8,["Wang Anyi"]],
+["Qingdao","China","Asia",36.07,120.38,["Ma Jian"]],
+["Tianjin","China","Asia",39.13,117.2,["John Hersey"]],
+["Seoul",["Cho Nam-joo"]],
+["Jeongeup","South Korea","Asia",35.57,126.86,["Shin Kyung-sook"]],
+["Gwangju","South Korea","Asia",35.16,126.85,["Han Kang"]],
+["Tokyo",["Yukio Mishima","Natsume Sōseki"]],
+["Kyoto",["Haruki Murakami"]],
+["Osaka","Japan","Asia",34.69,135.5,["Yasunari Kawabata"]],
+["Inzai","Japan","Asia",35.83,140.15,["Sayaka Murata"]],
+["Tsuchiura","Japan","Asia",36.08,140.2,["Yu Miri"]],
+["Sydney",["Robert Hughes","James Clavell","Kate Grenville","Delia Falconer"]],
+["Melbourne",["Anna Funder","Gregory David Roberts","Christos Tsiolkas"]],
+["Geelong","Australia","Oceania",-38.15,144.36,["Helen Garner"]],
+["Perth",["Tim Winton"]],
+["Auckland","New Zealand","Oceania",-36.85,174.76,["Ruth Park"]],
+["Ottawa","Canada","North America",45.42,-75.7,["Margaret Atwood"]],
+["Montreal",["Mordecai Richler"]],
+["Lachine","Canada","North America",45.43,-73.68,["Saul Bellow"]],
+["Saint Boniface","Canada","North America",49.89,-97.12,["Gabrielle Roy"]],
+["Vancouver","Canada","North America",49.28,-123.12,["Steven Galloway"]],
+["New York",["James Baldwin","Henry James","Edith Wharton","J. D. Salinger","Nathanael West","Washington Irving","Robert A. Caro","Paul Bowles","J. Anthony Lukas"]],
+["Brooklyn","United States","North America",40.68,-73.94,["Erik Larson"]],
+["Mount Vernon","United States","North America",40.91,-73.84,["E. B. White"]],
+["Syracuse","United States","North America",43.05,-76.15,["John Berendt"]],
+["Hackensack","United States","North America",40.89,-74.04,["David Remnick"]],
+["Boston",["Amor Towles","Dave Eggers"]],
+["Salem",["Nathaniel Hawthorne"]],
+["Concord",["Henry David Thoreau"]],
+["Germantown","United States","North America",40.04,-75.18,["Louisa May Alcott"]],
+["Pittston","United States","North America",41.33,-75.79,["Jay Parini"]],
+["Baltimore","United States","North America",39.29,-76.61,["Upton Sinclair"]],
+["Washington, D.C.","United States","North America",38.9,-77.04,["Katherine Boo","Armistead Maupin"]],
+["Asheville",["Thomas Wolfe"]],
+["Lexington","United States","North America",38.04,-84.5,["Michael Herr"]],
+["Monroeville",["Harper Lee"]],
+["Columbus","United States","North America",33.5,-88.43,["Tennessee Williams"]],
+["Roxie","United States","North America",31.5,-91.06,["Richard Wright"]],
+["New Orleans",["Truman Capote","John Kennedy Toole","Anne Rice"]],
+["Florida","United States","North America",39.49,-91.79,["Mark Twain"]],
+["St. Louis","United States","North America",38.63,-90.2,["Kate Chopin"]],
+["Chicago",["Patti Smith","Sandra Cisneros","Raymond Chandler","Mike Royko"]],
+["Oak Park","United States","North America",41.885,-87.78,["Ernest Hemingway"]],
+["Kalamazoo","United States","North America",42.29,-85.59,["Teju Cole"]],
+["St. Paul","United States","North America",44.95,-93.09,["F. Scott Fitzgerald"]],
+["Minneapolis","United States","North America",44.98,-93.27,["Harrison Salisbury"]],
+["Oklahoma City","United States","North America",35.47,-97.52,["Ralph Ellison"]],
+["Los Angeles",["Hanya Yanagihara","Bret Easton Ellis"]],
+["Fontana","United States","North America",34.09,-117.43,["Mike Davis"]],
+["Salinas","United States","North America",36.68,-121.66,["John Steinbeck"]],
+["Oakland","United States","North America",37.8,-122.27,["Amy Tan"]],
+["Sacramento","United States","North America",38.58,-121.49,["Joan Didion"]],
+["Mexico City",["Valeria Luiselli"]],
+["Havana",["Carlos Eire"]],
+["Santiago de las Vegas","Cuba","Latin America",22.97,-82.38,["Italo Calvino"]],
+["Gibara","Cuba","Latin America",21.11,-76.13,["Guillermo Cabrera Infante"]],
+["Matanzas","Cuba","Latin America",23.04,-81.58,["Pedro Juan Gutiérrez"]],
+["Kingston",["Marlon James"]],
+["Chaguanas","Trinidad and Tobago","Latin America",10.52,-61.41,["V. S. Naipaul"]],
+["Panama City","Panama","Latin America",8.98,-79.52,["Carlos Fuentes"]],
+["Aracataca","Colombia","Latin America",10.59,-74.19,["Gabriel García Márquez"]],
+["Arequipa","Peru","Latin America",-16.41,-71.54,["Mario Vargas Llosa"]],
+["Santiago","Chile","Latin America",-33.45,-70.67,["Roberto Bolaño"]],
+["Rio de Janeiro",["Machado de Assis","Paulo Lins"]],
+["Buenos Aires",["Jorge Luis Borges"]],
+["Rojas","Argentina","Latin America",-34.2,-60.73,["Ernesto Sabato"]],
+];
+
+const byName=Object.fromEntries(C.map(c=>[c.n,c]));
+for(const c of C){c.kind='set';for(const b of c.f)b.set=c;for(const b of c.nf)b.set=c}
+const B=BIRTH.map(r=>{
+  const [n,c,rg,lat,lon,au]=r.length===2?[r[0],byName[r[0]].c,byName[r[0]].r,byName[r[0]].lat,byName[r[0]].lon,r[1]]:r;
+  const f=[],nf=[];for(const x of C){for(const b of x.f)if(au.includes(b[1]))f.push(b);for(const b of x.nf)if(au.includes(b[1]))nf.push(b)}
+  return {id:'b-'+slug(n),kind:'born',n,c,r:rg,lat,lon,au,f,nf,t:f.length+nf.length};
+}).filter(x=>x.t);
+for(const b of B)byId[b.id]=b;
+let mode='set';const data=()=>mode==='set'?C:B;
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const SPINES=['#ff5b45','#173486','#2f8f6b','#e2a13a','#7a3e9d','#c2185b','#3a7bd5','#5b4636'];
+const spine=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return SPINES[h%SPINES.length]};
+
+/* ---------- panel ---------- */
+const body=document.getElementById('body'),panel=document.getElementById('panel');
+let sel=null;
+function home(){
+  const D=data(),regions=[...new Set(D.map(c=>c.r))];
+  body.innerHTML=(mode==='set'?`<h2 style="font-size:clamp(30px,4vw,40px)">Every city has a shelf</h2>
+  <p style="margin-top:12px">Tap a glowing dot to fly in. Each city lists novels set on its streets first, then non-fiction about the place.</p>
+  <div class="stats"><div><b>${C.length}</b><span>cities</span></div><div><b>${nBooks}</b><span>books</span></div><div><b>${C.reduce((a,c)=>a+c.f.length,0)}</b><span>novels &amp; stories</span></div></div>`:`<h2 style="font-size:clamp(30px,4vw,40px)">Where the writers were born</h2>
+  <p style="margin-top:12px">Author mode maps each writer to the city, town or village where they were born. Tap a green dot to see who was born there and their books, and where those books are set.</p>
+  <div class="stats"><div><b>${B.length}</b><span>birthplaces</span></div><div><b>${B.reduce((a,c)=>a+c.au.length,0)}</b><span>writers</span></div><div><b>${B.filter(b=>!byName[b.n]).length}</b><span>towns &amp; villages new to the map</span></div></div>`)+`
+  <button class="btn" id="rnd">Surprise me</button>
+  <p class="note" style="margin-top:14px">Book links go to Amazon. As an Amazon Associate I earn from qualifying purchases.</p>
+  ${regions.map(r=>`<div class="region">${esc(r)}</div><div class="chips">${D.filter(c=>c.r===r).map(c=>`<button data-c="${c.id}">${esc(c.n)}<em>${c.t}</em></button>`).join('')}</div>`).join('')}`;
+  document.getElementById('rnd').onclick=()=>{const p=data().filter(c=>c!==sel);go(p[Math.floor(Math.random()*p.length)].id)};
+}
+const bookHTML=(b,born)=>`<div class="book"><div class="spine" style="background:${spine(b[0])}"></div><div><h4>${esc(b[0])}</h4>${born?`<button class="setin" data-c="${b.set.id}">Set in ${esc(b.set.n)} →</button>`:''}<div class="by">${esc(b[1])} · ${b[2]}${b[4]?` <span class="lang">${esc(b[4])}</span>`:''}</div><p>${esc(b[3])}</p><a href="https://www.amazon.in/s?k=${encodeURIComponent(b[0]+' '+b[1])}&tag=neervj-21" target="_blank" rel="sponsored noopener">Buy on Amazon ↗</a></div></div>`;
+function cityView(c){
+  body.innerHTML=`<button class="back" id="bk">← All ${c.kind==='born'?'birthplaces':'cities'}</button>
+  <div class="city"><h2>${esc(c.n)}</h2><p class="ctry">${esc(c.c)} · ${Math.abs(c.lat).toFixed(2)}°${c.lat>=0?'N':'S'}, ${Math.abs(c.lon).toFixed(2)}°${c.lon>=0?'E':'W'}</p></div>
+  ${c.kind==='born'?`<p class="born"><span>Born here</span>${c.au.map(a=>`<b>${esc(a)}</b>`).join('')}</p>`:''}
+  <div class="jump"><a href="#" data-j="fic"><b>${c.f.length}</b>Fiction</a><a href="#" data-j="nf"><b>${c.nf.length}</b>Non-fiction</a></div>
+  <section class="sec" id="sfic"><h3>Fiction <span>${c.f.length} ${c.f.length===1?'book':'books'}</span></h3>${c.f.length?c.f.map(b=>bookHTML(b,c.kind==='born')).join(''):(c.kind==='born'?'<div class="none">No novels by these writers on our shelf yet.</div>':'<div class="none">No novels set here on our shelf yet.</div>')}</section>
+  <section class="sec" id="snf"><h3>Non-fiction <span>${c.nf.length} ${c.nf.length===1?'book':'books'}</span></h3>${c.nf.length?c.nf.map(b=>bookHTML(b,c.kind==='born')).join(''):(c.kind==='born'?'<div class="none">No non-fiction by these writers on our shelf yet.</div>':'<div class="none">No non-fiction for this city on our shelf yet.</div>')}</section>
+  <p class="note">Years are first publication in the original language. As an Amazon Associate I earn from qualifying purchases.</p>`;
+  document.getElementById('bk').onclick=()=>go(null);
+}
+body.addEventListener('click',e=>{
+  const b=e.target.closest('[data-c]');if(b)go(b.dataset.c);
+  const j=e.target.closest('[data-j]');if(j){e.preventDefault();document.getElementById('s'+j.dataset.j).scrollIntoView({behavior:'smooth'})}
+});
+
+/* ---------- search ---------- */
+const search=document.getElementById('search'),res=document.getElementById('res');
+function doSearch(){
+  const q=search.value.trim().toLowerCase();
+  if(q.length<2){res.classList.remove('on');res.innerHTML='';return}
+  const out=[];
+  const D=data();
+  for(const c of D){
+    if((c.n+' '+c.c).toLowerCase().includes(q))out.push(`<button data-c="${c.id}"><b>${esc(c.n)}</b><small>${esc(c.c)} · ${c.kind==='born'?c.au.length+' writers born here':c.t+' books'}</small></button>`);
+    if(c.kind==='born')for(const a of c.au)if(a.toLowerCase().includes(q))out.push(`<button data-c="${c.id}"><b>${esc(a)}</b><small>Born in ${esc(c.n)}, ${esc(c.c)}</small></button>`);
+  }
+  for(const c of D)for(const [k,list] of [['Fiction',c.f],['Non-fiction',c.nf]])for(const b of list){
+    if((b[0]+' '+b[1]).toLowerCase().includes(q))out.push(`<button data-c="${c.id}">${esc(b[0])}<small>${esc(b[1])} · ${k} · ${esc(c.n)}</small></button>`);
+  }
+  res.innerHTML=out.slice(0,30).join('')||'<div class="none" style="padding:12px 16px">Nothing on the shelf matches that.</div>';
+  res.classList.add('on');
+}
+search.addEventListener('input',doSearch);
+search.addEventListener('focus',doSearch);
+res.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){res.classList.remove('on');go(b.dataset.c)}});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))res.classList.remove('on')});
+search.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('[data-c]');if(b){res.classList.remove('on');go(b.dataset.c)}}if(e.key==='Escape')res.classList.remove('on')});
+
+/* ---------- globe ---------- */
+const cv=document.getElementById('globe'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const proj=d3.geoOrthographic().clipAngle(90).precision(0.4);
+const path=d3.geoPath(proj,ctx);
+const grat=d3.geoGraticule10();
+let W=0,H=0,R=200,k=1,rot=[-20,-25,0],land=null,landAll=null,pastel=false,borders=null,hover=null,flying=null,spin=true,dirty=true;
+const dpr=Math.min(2,window.devicePixelRatio||1);
+const KMAX=60;
+
+function size(){
+  const r=stage.getBoundingClientRect();W=r.width;H=r.height;
+  cv.width=W*dpr;cv.height=H*dpr;
+  R=Math.min(W,H)*0.40;dirty=true;
+}
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+
+const visible=c=>d3.geoDistance([c.lon,c.lat],[-rot[0],-rot[1]])<Math.PI/2-0.02;
+function draw(now){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const cy=H*(W>860||W>H?0.53:0.55);
+  proj.scale(R*k).translate([W/2,cy]).rotate(rot);
+  // atmosphere
+  const g=ctx.createRadialGradient(W/2,cy,R*k*0.96,W/2,cy,R*k*1.12);
+  g.addColorStop(0,pastel?'rgba(255,255,255,.75)':'rgba(120,160,255,.35)');g.addColorStop(1,pastel?'rgba(255,255,255,0)':'rgba(120,160,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(W/2,cy,R*k*1.12,0,7);ctx.fill();
+  // ocean
+  const o=ctx.createRadialGradient(W/2-R*k*.35,cy-R*k*.35,R*k*.1,W/2,cy,R*k);
+  if(pastel){o.addColorStop(0,'#c9dcf2');o.addColorStop(.7,'#a3bfe3');o.addColorStop(1,'#7f9fcd')}else{o.addColorStop(0,'#2a4db3');o.addColorStop(1,'#0f2266')}
+  ctx.beginPath();path({type:'Sphere'});ctx.fillStyle=o;ctx.fill();
+  ctx.beginPath();path(grat);ctx.strokeStyle=pastel?'rgba(52,86,130,.45)':'rgba(255,255,255,.07)';ctx.lineWidth=pastel?1.1:1;ctx.stroke();
+  if(land&&pastel){
+    ctx.save();ctx.shadowColor='rgba(40,55,90,.5)';ctx.shadowBlur=5;ctx.shadowOffsetX=1.5;ctx.shadowOffsetY=3.5;
+    ctx.beginPath();path(landAll);ctx.fillStyle='#e9e3b8';ctx.fill();ctx.restore();
+    land.features.forEach((f,i)=>{ctx.beginPath();path(f);ctx.fillStyle=PAST[i%PAST.length];ctx.fill()});
+    ctx.beginPath();path(borders);ctx.strokeStyle='rgba(150,140,110,.55)';ctx.lineWidth=.8;ctx.stroke();
+    ctx.beginPath();path(landAll);ctx.strokeStyle='rgba(120,110,80,.6)';ctx.lineWidth=1;ctx.stroke();
+  }else if(land){
+    ctx.beginPath();path(land);ctx.fillStyle='#f2eee4';ctx.fill();
+    ctx.beginPath();path(borders);ctx.strokeStyle=k>2.5?'rgba(23,52,134,.35)':'rgba(23,52,134,.18)';ctx.lineWidth=k>2.5?1:.6;ctx.stroke();
+  }
+  // cities
+  const t=now/1000,pts=[];
+  const dot=mode==='set'?['#ff5b45','#ff6f5b','255,91,69']:['#1fc79a','#3fd6ab','31,199,154'];
+  for(const c of data()){
+    if(!visible(c))continue;
+    const [x,y]=proj([c.lon,c.lat]);pts.push([c,x,y]);
+    const r=(3+Math.sqrt(c.t)*1.6)*Math.min(1.6,Math.max(.8,Math.pow(k,.25)));
+    if(c===sel){
+      const p=(t%1.6)/1.6;
+      ctx.beginPath();ctx.arc(x,y,r+4+p*22,0,7);ctx.strokeStyle=`rgba(${dot[2]},${1-p})`;ctx.lineWidth=2;ctx.stroke();
+    }
+    if(pastel){
+      const rr=r*1.25;
+      ctx.beginPath();ctx.ellipse(x+rr*.35,y+rr*.8,rr*.9,rr*.4,0,0,7);ctx.fillStyle='rgba(40,50,80,.22)';ctx.fill();
+      const sg=ctx.createRadialGradient(x-rr*.4,y-rr*.45,rr*.1,x,y,rr);
+      const base=mode==='set'?['#ffe3f3','#f39ccd','#c9609e']:['#e2fff3','#86dcbc','#3f9f7f'];
+      sg.addColorStop(0,base[0]);sg.addColorStop(.45,base[1]);sg.addColorStop(1,base[2]);
+      ctx.beginPath();ctx.arc(x,y,rr,0,7);ctx.fillStyle=sg;ctx.fill();
+      if(c===sel||c===hover){ctx.lineWidth=2;ctx.strokeStyle='#3a3550';ctx.stroke()}
+    }else{
+    ctx.beginPath();ctx.arc(x,y,r+2,0,7);ctx.fillStyle=`rgba(${dot[2]},.25)`;ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c===sel||c===hover?dot[0]:dot[1];ctx.fill();
+    ctx.lineWidth=1.5;ctx.strokeStyle='#fff';ctx.stroke();}
+  }
+  // labels
+  ctx.textBaseline='middle';
+  const placed=[];
+  const order=[...pts].sort((a,b)=>((b[0]===sel||b[0]===hover)-(a[0]===sel||a[0]===hover))||b[0].t-a[0].t);
+  for(const [c,x,y] of order){
+    const show=c===sel||c===hover||k>=2.2;
+    if(!show)continue;
+    const big=c===sel||c===hover;
+    ctx.font=`${big?'650 17px':'500 13px'} ${big?'Fraunces,Georgia,serif':'Inter,sans-serif'}`;
+    const label=big?(c.kind==='born'?`${c.n} · ${c.au.length} ${c.au.length===1?'writer':'writers'}`:`${c.n} · ${c.t} books`):c.n;
+    const tw=ctx.measureText(label).width,lx=x+11,ly=y,bx=[lx-6,ly-14,lx+tw+6,ly+14];
+    if(!big&&placed.some(q=>bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]))continue;
+    placed.push(bx);
+    ctx.fillStyle=pastel?(big?'rgba(255,255,255,.95)':'rgba(255,255,255,.82)'):(big?'rgba(11,20,64,.88)':'rgba(11,20,64,.62)');
+    const h=big?28:20;roundRect(lx-6,ly-h/2,tw+12,h,h/2);ctx.fill();
+    if(pastel){ctx.lineWidth=1.2;ctx.strokeStyle='rgba(58,53,80,.35)';ctx.stroke()}
+    ctx.fillStyle=pastel?'#3a3550':'#fff';ctx.fillText(label,lx,ly+1);
+  }
+  cache=pts;
+}
+let cache=[];
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+
+let last=performance.now();
+function loop(now){
+  const dt=now-last;last=now;
+  if(flying){
+    const p=Math.min(1,(now-flying.t0)/flying.dur),e=d3.easeCubicInOut(p);
+    rot=[flying.r0[0]+flying.dr[0]*e,flying.r0[1]+flying.dr[1]*e,0];
+    const base=flying.k0+(flying.k1-flying.k0)*e;
+    k=Math.max(.8,base-flying.dip*Math.sin(Math.PI*p));
+    syncZoom();if(p>=1)flying=null;
+    dirty=true;
+  }else if(spin&&!sel){rot[0]+=dt*0.006;dirty=true}
+  if(dirty||sel){draw(now);dirty=false}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// zoom + drag
+let lx=0,ly=0;
+const zoom=d3.zoom().scaleExtent([.8,KMAX]).clickDistance(6)
+ .on('start',e=>{if(e.sourceEvent){spin=false;flying=null}})
+ .on('zoom',e=>{
+   const t=e.transform;
+   if(e.sourceEvent&&t.k===k){
+     const f=180/Math.PI/(R*k);
+     rot[0]+=(t.x-lx)*f;rot[1]=Math.max(-89,Math.min(89,rot[1]-(t.y-ly)*f));
+   }
+   k=t.k;lx=t.x;ly=t.y;dirty=true;
+ });
+const sz=d3.select(cv).call(zoom);
+function syncZoom(){cv.__zoom=d3.zoomIdentity.translate(lx,ly).scale(k)}
+
+function pick(e){
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  let best=null,bd=e.pointerType==='touch'?26:16;
+  for(const [c,px,py] of cache){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=c}}
+  return best;
+}
+cv.addEventListener('pointermove',e=>{const h=pick(e);if(h!==hover){hover=h;cv.style.cursor=h?'pointer':'';dirty=true}});
+cv.addEventListener('pointerleave',()=>{hover=null;dirty=true});
+cv.addEventListener('click',e=>{const c=pick(e);if(c)go(c.id)});
+
+function flyTo(lon,lat,k1){
+  const r0=[...rot];let d0=((-lon-r0[0])%360+540)%360-180;
+  const d1=-lat-r0[1];
+  const ang=d3.geoDistance([lon,lat],[-r0[0],-r0[1]]);
+  const dip=ang>0.6?Math.min(k,k1)*0.55:0;
+  flying={t0:performance.now(),dur:1500+ang*350,r0,dr:[d0,d1],k0:k,k1,dip};
+  spin=false;
+}
+document.getElementById('zin').onclick=()=>{spin=false;flyTo(-rot[0],-rot[1],Math.min(KMAX,k*1.8))};
+document.getElementById('zout').onclick=()=>{flyTo(-rot[0],-rot[1],Math.max(.8,k/1.8))};
+document.getElementById('home').onclick=()=>go(null);
+
+/* ---------- style ---------- */
+const PAST=['#fbf3a6','#cfeea8','#f9c6e4','#fdd4b4','#c4ecdb','#e3d3f5','#fff0b8'];
+const styBtn=document.getElementById('style');
+function setStyle(p){
+  pastel=p;stage.classList.toggle('pastel',p);styBtn.setAttribute('aria-pressed',String(p));
+  document.getElementById('stylab').textContent=p?'Classic':'Pastel';
+  styBtn.setAttribute('aria-label',p?'Switch to classic style':'Switch to pastel style');
+  try{localStorage.setItem('rg-style',p?'pastel':'classic')}catch(_){}
+  dirty=true;
+}
+styBtn.onclick=()=>setStyle(!pastel);
+try{if(localStorage.getItem('rg-style')==='pastel')setStyle(true)}catch(_){}
+
+/* ---------- mode ---------- */
+const togBtn=document.getElementById('mode');
+function setMode(m,quiet){
+  mode=m;togBtn.setAttribute('aria-checked',String(m==='born'));
+  document.querySelector('.brand p').textContent=m==='born'?'Author mode: where the writers were born.':'Spin the world, land on a city, find the books set there.';
+  hover=null;dirty=true;
+  if(!quiet){sel=null;go(null)}
+}
+togBtn.onclick=()=>setMode(mode==='set'?'born':'set');
+
+/* ---------- routing ---------- */
+function go(id,fromHash){
+  const c=id?byId[id]:null;
+  if(c&&c.kind!==mode)setMode(c.kind,true);
+  sel=c;
+  if(c){cityView(c);flyTo(c.lon,c.lat,5)}else{home();flyTo(-rot[0],Math.max(-35,Math.min(35,-rot[1])),1);spin=true}
+  panel.scrollTop=0;
+  if(!fromHash){const h=c?'#'+c.id:'';if(location.hash.replace('#','')!==h.replace('#','')){skip=true;try{location.hash=h}catch(_){}}}
+  if(c&&innerWidth<=860)setTimeout(()=>panel.scrollIntoView({behavior:'smooth'}),1700);
+  dirty=true;
+}
+let skip=false;
+addEventListener('hashchange',()=>{if(skip){skip=false;return}const id=location.hash.slice(1);go(byId[id]?id:null,true)});
+window.claude?.hot?.snapshot?.(()=>({city:sel?.id||null}));
+const boot=d=>{const id=(d&&d.city)||location.hash.slice(1);go(byId[id]?id:null,true)};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+
+addEventListener('claude:export',e=>e.detail.setRows('#body',C.flatMap(c=>[...c.f.map(b=>['Fiction',b]),...c.nf.map(b=>['Non-fiction',b])].map(([s,b])=>({City:c.n,Country:c.c,Section:s,Title:b[0],Author:b[1],Year:String(b[2]),Note:b[3]})))));
+
+/* ---------- world data ---------- */
+const load=document.getElementById('load');
+fetch('world.json').then(async r=>{
+  const reader=r.body.getReader();let got=0,chunks=[];
+  for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;load.textContent=`Loading the world… ${Math.round(got/1024)} KB`}
+  const w=JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+  land=topojson.feature(w,w.objects.countries);
+  landAll=topojson.merge(w,w.objects.countries.geometries);
+  borders=topojson.mesh(w,w.objects.countries,(a,b)=>a!==b);
+  load.remove();dirty=true;
+}).catch(()=>{load.textContent='The map outlines could not load, but the cities still work.'});
+}
+</script>
+</body>
+</html>
