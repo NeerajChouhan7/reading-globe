@@ -1,0 +1,241 @@
+// POST /api/suggest — a reader suggests a book for a city on The Reading Globe.
+//
+// 1. Checks the city is one already on the globe (read from index.html in the repo).
+// 2. Looks the book up on Open Library (and Google Books as a fallback) to confirm it exists,
+//    and gets the proper title, author and first-publication year.
+// 3. Checks the book is linked to that city (subject places, subjects or description).
+// 4. If both pass and it isn't already listed, commits it to reading-globe/suggestions.json.
+//    That commit redeploys the site (Vercel and GitHub Pages), so it goes live in about a minute.
+//    If the book is real but the city link can't be confirmed, it opens a GitHub issue for review.
+//
+// Environment variables (Vercel → Project → Settings → Environment Variables):
+//   GITHUB_TOKEN   fine-grained token for this repo: Contents read/write, Issues read/write  (required)
+//   GITHUB_REPO    default "NeerajChouhan7/reading-globe"
+//   GITHUB_BRANCH  default "master"
+//   AUTO_PUBLISH_UNCONFIRMED_PLACE  "true" to publish real books even when the city link can't be confirmed
+
+const vm = require('vm');
+
+const REPO = process.env.GITHUB_REPO || 'NeerajChouhan7/reading-globe';
+const BRANCH = process.env.GITHUB_BRANCH || 'master';
+const PAGE_PATH = 'reading-globe/index.html';
+const DATA_PATH = 'reading-globe/suggestions.json';
+const ALLOWED_ORIGINS = [
+  'https://reading-globe.vercel.app',
+  'https://neerajchouhan7.github.io',
+];
+
+// Other names a city goes by in book metadata.
+const ALIASES = {
+  'Mumbai': ['Bombay'], 'Kolkata': ['Calcutta'], 'Chennai': ['Madras'], 'Bengaluru': ['Bangalore'],
+  'Varanasi': ['Banaras', 'Benares', 'Kashi'], 'Prayagraj': ['Allahabad'], 'Puducherry': ['Pondicherry'],
+  'Mysuru': ['Mysore'], 'Pune': ['Poona'], 'Shimla': ['Simla'], 'Kozhikode': ['Calicut'],
+  'Delhi': ['New Delhi', 'Old Delhi', 'Dilli', 'Shahjahanabad'], 'Ayemenem': ['Aymanam', 'Kottayam'],
+  'Ho Chi Minh City': ['Saigon'], 'St Petersburg': ['Saint Petersburg', 'St. Petersburg', 'Leningrad', 'Petrograd'],
+  'Istanbul': ['Constantinople', 'Byzantium'], 'Gdańsk': ['Danzig'], 'Odesa': ['Odessa'],
+  'Beijing': ['Peking', 'Peiping'], 'Volgograd': ['Stalingrad'], 'Nizhny Novgorod': ['Gorky'],
+  'Yekaterinburg': ['Sverdlovsk'], 'Tokyo': ['Edo'], 'Kyoto': ['Kioto'],
+  'New York': ['New York City', 'Manhattan', 'Brooklyn', 'Bronx', 'Harlem', 'Queens'],
+  'Washington, D.C.': ['Washington'], 'Los Angeles': ['Hollywood'], 'Mexico City': ['Ciudad de México'],
+  'Lisbon': ['Lisboa'], 'Rome': ['Roma'], 'Venice': ['Venezia'], 'Naples': ['Napoli'], 'Florence': ['Firenze'],
+  'Seville': ['Sevilla'], 'Prague': ['Praha'], 'Vienna': ['Wien'], 'Moscow': ['Moskva'],
+  'Cairo': ['al-Qahira'], 'Alexandria': ['Iskandariyya'], 'Lhasa': ['Tibet'], 'Srinagar': ['Kashmir'],
+  'Sakhalin': ['Sakhalin Island'], 'Magadan': ['Kolyma'], 'Port of Spain': ['Trinidad'],
+  'Oxford, Mississippi': ['Oxford', 'Yoknapatawpha'], 'Healy': ['Alaska'], 'Holcomb': ['Kansas'],
+};
+
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+const titleKey = s => norm(String(s).split(/[:(]/)[0]).replace(/^(the|a|an) /, '');
+const clean = (s, max) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+// ---------- GitHub ----------
+async function gh(path, opts = {}) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
+    ...opts,
+    headers: {
+      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'reading-globe-suggest',
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+    },
+  });
+  if (!r.ok && r.status !== 404 && r.status !== 409) throw new Error(`GitHub ${path} → ${r.status}`);
+  return r;
+}
+async function getFile(path) {
+  const r = await gh(`/contents/${encodeURI(path)}?ref=${BRANCH}`);
+  if (r.status === 404) return { text: null, sha: null };
+  const j = await r.json();
+  return { text: Buffer.from(j.content, 'base64').toString('utf8'), sha: j.sha };
+}
+
+// Cities and books already on the globe, read by running the data part of the page's script.
+function readShelf(html) {
+  const a = html.indexOf('const RAW=['), b = html.indexOf('const slug=');
+  if (a < 0 || b < 0) throw new Error('Could not find the book list in index.html');
+  const RAW = vm.runInNewContext(html.slice(a, b).replace(/^const /gm, 'var ') + ';RAW', {}, { timeout: 1000 });
+  return RAW.map(r => ({ name: r[0], books: [...r[5], ...r[6]].map(x => ({ title: x[0], author: x[1] })) }));
+}
+
+// ---------- Book lookup ----------
+async function getJSON(url) {
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': 'ReadingGlobe/1.0 (book suggestions)' }, signal: AbortSignal.timeout(8000) });
+    return r.ok ? r.json() : null;
+  } catch { return null; }
+}
+const authorMatches = (wanted, names) => {
+  const w = norm(wanted).split(' ').filter(p => p.length > 1);
+  const last = w[w.length - 1];
+  return (names || []).some(n => { const nn = ' ' + norm(n) + ' '; return last && nn.includes(' ' + last + ' '); });
+};
+const titleMatches = (wanted, got) => {
+  const a = titleKey(wanted), b = titleKey(got);
+  return a && b && (a === b || (a.length > 5 && (b.startsWith(a) || a.startsWith(b))));
+};
+
+async function lookupOpenLibrary(title, author) {
+  const q = new URLSearchParams({ title, author, limit: '8', fields: 'key,title,author_name,first_publish_year,place,subject' });
+  const j = await getJSON(`https://openlibrary.org/search.json?${q}`);
+  const doc = (j?.docs || []).find(d => titleMatches(title, d.title) && authorMatches(author, d.author_name));
+  if (!doc) return null;
+  const work = await getJSON(`https://openlibrary.org${doc.key}.json`);
+  const desc = work ? (typeof work.description === 'string' ? work.description : work.description?.value || '') : '';
+  return {
+    source: 'openlibrary:' + doc.key,
+    title: doc.title,
+    author: (doc.author_name || []).find(n => authorMatches(author, [n])) || doc.author_name?.[0],
+    year: doc.first_publish_year || null,
+    places: [...(doc.place || []), ...(work?.subject_places || [])],
+    subjects: [...(doc.subject || []), ...(work?.subjects || [])],
+    text: desc,
+  };
+}
+async function lookupGoogleBooks(title, author) {
+  const q = encodeURIComponent(`intitle:${title} inauthor:${author}`);
+  const j = await getJSON(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=8&printType=books`);
+  const items = (j?.items || []).map(i => i.volumeInfo).filter(v => titleMatches(title, v.title) && authorMatches(author, v.authors));
+  if (!items.length) return null;
+  const years = items.map(v => parseInt(v.publishedDate)).filter(Boolean);
+  const v = items[0];
+  return {
+    source: 'googlebooks',
+    title: v.title,
+    author: (v.authors || []).find(n => authorMatches(author, [n])) || v.authors?.[0],
+    year: years.length ? Math.min(...years) : null,
+    places: [],
+    subjects: items.flatMap(x => x.categories || []),
+    text: items.map(x => x.description || '').join(' '),
+  };
+}
+
+function placeEvidence(city, book, extraText) {
+  const names = [city, city.replace(/,.*$/, ''), ...(ALIASES[city] || [])].map(norm).filter(Boolean);
+  const has = s => { const t = ' ' + norm(s) + ' '; return names.some(n => t.includes(' ' + n + ' ')); };
+  if (book.places.some(has)) return 'subject place';
+  if (book.subjects.some(has)) return 'subject';
+  if (has(book.text) || has(extraText)) return 'description';
+  return null;
+}
+
+// ---------- Handler ----------
+module.exports = async function handler(req, res) {
+  const origin = req.headers.origin || '';
+  if (ALLOWED_ORIGINS.includes(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  if (req.method !== 'POST') return res.status(405).json({ status: 'error', message: 'Use POST.' });
+  if (!process.env.GITHUB_TOKEN) return res.status(500).json({ status: 'error', message: 'Suggestions are not set up yet (missing GITHUB_TOKEN).' });
+
+  let b = req.body;
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
+  b = b || {};
+  if (b.website) return res.status(200).json({ status: 'added', message: 'Thanks!' }); // honeypot: bots fill hidden fields
+
+  const city = clean(b.city, 80);
+  const title = clean(b.title, 160);
+  const author = clean(b.author, 120);
+  const section = b.section === 'nonfiction' ? 'nonfiction' : 'fiction';
+  let note = clean(b.note, 160);
+  if (/https?:|www\.|\.com\b|@/i.test(note)) note = '';
+  if (!city || title.length < 2 || author.length < 2)
+    return res.status(400).json({ status: 'rejected', message: 'Please choose a city and give the title and author.' });
+
+  try {
+    const page = await getFile(PAGE_PATH);
+    const shelf = readShelf(page.text);
+    const place = shelf.find(c => c.name === city);
+    if (!place) return res.status(400).json({ status: 'rejected', message: 'Please pick a city from the list.' });
+
+    // Look the book up.
+    const book = (await lookupOpenLibrary(title, author)) || (await lookupGoogleBooks(title, author));
+    if (!book) return res.status(200).json({ status: 'rejected', message: `We couldn't find “${title}” by ${author} in Open Library or Google Books. Check the spelling of the title and the author's name.` });
+
+    // Already on the shelf?
+    const data = await getFile(DATA_PATH);
+    const store = data.text ? JSON.parse(data.text) : { books: [] };
+    const listed = [...place.books, ...store.books.filter(x => x.city === city)]
+      .some(x => titleKey(x.title) === titleKey(book.title) && authorMatches(book.author, [x.author]));
+    if (listed) return res.status(200).json({ status: 'duplicate', message: `“${book.title}” is already on the ${city} shelf.` });
+
+    // Is it linked to this city? Google Books descriptions are a second source for Open Library finds.
+    let evidence = placeEvidence(city, book, '');
+    if (!evidence && book.source !== 'googlebooks') {
+      const g = await lookupGoogleBooks(book.title, book.author);
+      if (g) evidence = placeEvidence(city, g, '');
+    }
+
+    const entry = {
+      city, section,
+      title: book.title, author: book.author, year: book.year,
+      note: note || `A reader's pick for ${city}.`,
+      added: new Date().toISOString().slice(0, 10),
+      source: book.source, evidence: evidence || 'none',
+    };
+
+    if (!evidence && process.env.AUTO_PUBLISH_UNCONFIRMED_PLACE !== 'true') {
+      const issue = await gh('/issues', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: `Book suggestion: ${book.title} (${city})`,
+          labels: ['book-suggestion'],
+          body: `A reader suggested a book the globe couldn't confirm is set in **${city}**.\n\n` +
+            `- **Title:** ${book.title}\n- **Author:** ${book.author}\n- **Year:** ${book.year || '?'}\n- **Section:** ${section}\n` +
+            `- **Reader's note:** ${note || '—'}\n- **Found via:** ${book.source}\n\n` +
+            'To publish it, add this to `reading-globe/suggestions.json` under `books`:\n\n```json\n' +
+            JSON.stringify({ ...entry, evidence: 'manual review' }, null, 2) + '\n```',
+        }),
+      });
+      if (!issue.ok) throw new Error('Could not open review issue: ' + issue.status);
+      return res.status(200).json({ status: 'review', message: `We found “${book.title}” by ${book.author}, but couldn't confirm it's set in ${city}. It's been sent for a quick review.` });
+    }
+
+    // Commit to suggestions.json (retry once if someone else committed in between).
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const cur = attempt === 0 ? data : await getFile(DATA_PATH);
+      const s = cur.text ? JSON.parse(cur.text) : { books: [] };
+      s.books.push(entry);
+      const put = await gh(`/contents/${DATA_PATH}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          message: `Add “${entry.title}” to ${city} (reader suggestion)`,
+          content: Buffer.from(JSON.stringify(s, null, 2) + '\n').toString('base64'),
+          branch: BRANCH,
+          ...(cur.sha ? { sha: cur.sha } : {}),
+        }),
+      });
+      if (put.ok) return res.status(200).json({ status: 'added', message: `Verified and added: “${entry.title}” by ${entry.author}. It'll be live on the ${city} shelf in about a minute.`, book: entry });
+      if (put.status !== 409) throw new Error('Commit failed: ' + put.status);
+    }
+    throw new Error('Commit kept conflicting');
+  } catch (err) {
+    console.error(err);
+    return res.status(502).json({ status: 'error', message: 'Something went wrong on our side. Please try again in a minute.' });
+  }
+};
