@@ -1,6 +1,7 @@
 // POST /api/suggest — a reader suggests a book for a city on The Reading Globe.
 //
-// 1. Checks the city is one already on the globe (read from index.html in the repo).
+// 1. Finds the city: one already on the globe (read from index.html), or any city or town in the
+//    world, looked up by its Open-Meteo geocoding id (GeoNames data). A new place becomes a new dot.
 // 2. Looks the book up on Open Library (and Google Books as a fallback) to confirm it exists,
 //    and gets the proper title, author and first-publication year.
 // 3. Checks the book is linked to that city (subject places, subjects or description).
@@ -49,6 +50,32 @@ const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u030
 const titleKey = s => norm(String(s).split(/[:(]/)[0]).replace(/^(the|a|an) /, '');
 const clean = (s, max) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
+// Region names the globe groups cities under, by ISO country code (anything else is Asia).
+const REGION_CODES = {
+  'Europe': 'AD AL AT BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM TR UA VA XK',
+  'Africa': 'DZ AO BJ BW BF BI CM CV CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU YT MA MZ NA NE NG RE RW SH ST SN SC SL SO ZA SS SD TZ TG TN UG EH ZM ZW',
+  'Oceania': 'AS AU CK FJ PF GU KI MH FM NR NC NZ NU NF MP PW PG PN WS SB TK TO TV VU WF',
+  'North America': 'US CA GL BM PM',
+  'Latin America': 'MX GT BZ SV HN NI CR PA CU JM HT DO PR BS BB TT AG DM GD KN LC VC AW CW BQ SX KY TC VG VI AI MS GP MQ BL MF CO VE GY SR GF EC PE BO BR PY UY AR CL FK',
+};
+const regionFor = (cc, lon) => {
+  if (cc === 'RU') return lon > 60 ? 'Asia' : 'Europe';
+  for (const [r, codes] of Object.entries(REGION_CODES)) if (codes.split(' ').includes(cc)) return r;
+  return 'Asia';
+};
+const km = (a, b) => {
+  const R = 6371, t = x => x * Math.PI / 180;
+  const h = Math.sin(t(b.lat - a.lat) / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(t(b.lon - a.lon) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+async function geocodeById(id) {
+  if (!/^\d{1,10}$/.test(String(id))) return null;
+  const j = await getJSON(`https://geocoding-api.open-meteo.com/v1/get?id=${id}&language=en`);
+  const g = j?.results?.[0] || (j?.id ? j : null);
+  if (!g || !/^PPL/.test(g.feature_code || 'PPL')) return null;
+  return { name: g.name, admin1: g.admin1 || '', country: g.country || g.country_code, cc: g.country_code, lat: +(+g.latitude).toFixed(3), lon: +(+g.longitude).toFixed(3), geoId: g.id };
+}
+
 // ---------- GitHub ----------
 async function gh(path, opts = {}) {
   const r = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
@@ -76,7 +103,7 @@ function readShelf(html) {
   const a = html.indexOf('const RAW=['), b = html.indexOf('const slug=');
   if (a < 0 || b < 0) throw new Error('Could not find the book list in index.html');
   const RAW = vm.runInNewContext(html.slice(a, b).replace(/^const /gm, 'var ') + ';RAW', {}, { timeout: 1000 });
-  return RAW.map(r => ({ name: r[0], books: [...r[5], ...r[6]].map(x => ({ title: x[0], author: x[1] })) }));
+  return RAW.map(r => ({ name: r[0], lat: r[3], lon: r[4], books: [...r[5], ...r[6]].map(x => ({ title: x[0], author: x[1] })) }));
 }
 
 // ---------- Book lookup ----------
@@ -132,7 +159,7 @@ async function lookupGoogleBooks(title, author) {
 }
 
 function placeEvidence(city, book, extraText) {
-  const names = [city, city.replace(/,.*$/, ''), ...(ALIASES[city] || [])].map(norm).filter(Boolean);
+  const names = [city, city.replace(/,.*$/, ''), ...(ALIASES[city] || [])].map(norm).filter(n => n.length > 2);
   const has = s => { const t = ' ' + norm(s) + ' '; return names.some(n => t.includes(' ' + n + ' ')); };
   if (book.places.some(has)) return 'subject place';
   if (book.subjects.some(has)) return 'subject';
@@ -158,7 +185,8 @@ module.exports = async function handler(req, res) {
   b = b || {};
   if (b.website) return res.status(200).json({ status: 'added', message: 'Thanks!' }); // honeypot: bots fill hidden fields
 
-  const city = clean(b.city, 80);
+  let city = clean(b.city, 80);
+  const geoId = b.geoId ? String(b.geoId).slice(0, 12) : '';
   const title = clean(b.title, 160);
   const author = clean(b.author, 120);
   const section = b.section === 'nonfiction' ? 'nonfiction' : 'fiction';
@@ -170,16 +198,41 @@ module.exports = async function handler(req, res) {
   try {
     const page = await getFile(PAGE_PATH);
     const shelf = readShelf(page.text);
-    const place = shelf.find(c => c.name === city);
-    if (!place) return res.status(400).json({ status: 'rejected', message: 'Please pick a city from the list.' });
+    const data = await getFile(DATA_PATH);
+    const store = data.text ? JSON.parse(data.text) : { books: [] };
+    // Cities readers have already added, with their map position.
+    const added = {};
+    for (const x of store.books) if (x.place && !added[x.city]) added[x.city] = x.place;
+
+    // A picked place (geoId) decides the city; a bare name only matches cities already on the globe.
+    let place = geoId ? null : shelf.find(c => c.name === city);
+    let newPlace = null;
+    if (!place && geoId) {
+      const g = await geocodeById(geoId);
+      if (!g) return res.status(400).json({ status: 'rejected', message: "We couldn't find that place. Please pick it from the suggestions as you type." });
+      // Already on the globe under its own name?
+      const same = shelf.find(c => norm(c.name.replace(/,.*$/, '')) === norm(g.name) && km(c, g) < 40);
+      const sameAdded = Object.entries(added).find(([, p]) => p.geoId === g.geoId);
+      if (same) place = same;
+      else if (sameAdded) city = sameAdded[0];
+      else {
+        const taken = n => shelf.some(c => c.name === n) || added[n];
+        city = g.name;
+        if (taken(city)) city = `${g.name}, ${g.admin1 || g.country}`;
+        if (taken(city)) city = `${g.name}, ${g.admin1 ? g.admin1 + ', ' : ''}${g.country}`;
+        newPlace = { country: g.country, region: regionFor(g.cc, g.lon), lat: g.lat, lon: g.lon, geoId: g.geoId };
+      }
+      if (place) city = place.name;
+    }
+    if (!place && !newPlace && added[city]) place = { name: city, books: [] };
+    if (!place && !newPlace) return res.status(400).json({ status: 'rejected', message: 'Please pick a city or town from the suggestions as you type.' });
+    if (!place) place = { name: city, books: [] };
 
     // Look the book up.
     const book = (await lookupOpenLibrary(title, author)) || (await lookupGoogleBooks(title, author));
     if (!book) return res.status(200).json({ status: 'rejected', message: `We couldn't find “${title}” by ${author} in Open Library or Google Books. Check the spelling of the title and the author's name.` });
 
     // Already on the shelf?
-    const data = await getFile(DATA_PATH);
-    const store = data.text ? JSON.parse(data.text) : { books: [] };
     const listed = [...place.books, ...store.books.filter(x => x.city === city)]
       .some(x => titleKey(x.title) === titleKey(book.title) && authorMatches(book.author, [x.author]));
     if (listed) return res.status(200).json({ status: 'duplicate', message: `“${book.title}” is already on the ${city} shelf.` });
@@ -197,6 +250,7 @@ module.exports = async function handler(req, res) {
       note: note || `A reader's pick for ${city}.`,
       added: new Date().toISOString().slice(0, 10),
       source: book.source, evidence: evidence || 'none',
+      ...(newPlace ? { place: newPlace } : {}),
     };
 
     if (!evidence && process.env.AUTO_PUBLISH_UNCONFIRMED_PLACE !== 'true') {
@@ -207,6 +261,7 @@ module.exports = async function handler(req, res) {
           labels: ['book-suggestion'],
           body: `A reader suggested a book the globe couldn't confirm is set in **${city}**.\n\n` +
             `- **Title:** ${book.title}\n- **Author:** ${book.author}\n- **Year:** ${book.year || '?'}\n- **Section:** ${section}\n` +
+            (newPlace ? `- **New place on the globe:** ${city}, ${newPlace.country} (${newPlace.lat}, ${newPlace.lon})\n` : '') +
             `- **Reader's note:** ${note || '—'}\n- **Found via:** ${book.source}\n\n` +
             'To publish it, add this to `reading-globe/suggestions.json` under `books`:\n\n```json\n' +
             JSON.stringify({ ...entry, evidence: 'manual review' }, null, 2) + '\n```',
@@ -230,7 +285,7 @@ module.exports = async function handler(req, res) {
           ...(cur.sha ? { sha: cur.sha } : {}),
         }),
       });
-      if (put.ok) return res.status(200).json({ status: 'added', message: `Verified and added: “${entry.title}” by ${entry.author}. It'll be live on the ${city} shelf in about a minute.`, book: entry });
+      if (put.ok) return res.status(200).json({ status: 'added', message: `Verified and added: “${entry.title}” by ${entry.author}. ` + (newPlace ? `${city} is new to the globe, so it'll appear as a new dot in about a minute.` : `It'll be live on the ${city} shelf in about a minute.`), book: entry });
       if (put.status !== 409) throw new Error('Commit failed: ' + put.status);
     }
     throw new Error('Commit kept conflicting');

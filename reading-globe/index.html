@@ -150,6 +150,7 @@ button,input{font:inherit;color:inherit}
 #sug .cl [role=option]{display:block;width:100%;text-align:start;border:0;background:none;padding:9px 14px;cursor:pointer;min-height:44px;font:inherit}
 #sug .cl [role=option][aria-selected=true],#sug .cl [role=option]:hover{background:light-dark(#f3efe6,#212535)}
 #sug .cl small{color:var(--mute);font-size:13px;margin-inline-start:6px}
+#sug .cl .new{display:inline-block;font-size:11px;font-weight:600;color:#14a37e;border:1px solid currentColor;border-radius:9px;padding:0 6px;margin-inline-start:6px}
 #sug .cl .none{padding:10px 14px;color:var(--mute);font-size:14px}
 #sug .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #sug .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
@@ -163,8 +164,8 @@ button,input{font:inherit;color:inherit}
 <dialog id="sug" aria-labelledby="sugh">
   <form id="sugf" novalidate>
     <h2 id="sugh">Suggest a book</h2>
-    <p class="sub">Know a book set in one of these cities? We check it against Open Library and Google Books, and if it's real and set there, it goes straight onto the globe.</p>
-    <div class="cfield"><label for="sgcityq">City</label><div class="cbox"><input id="sgcityq" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sgcl" placeholder="Start typing a city…" autocomplete="off" spellcheck="false"><input type="hidden" name="city" id="sgcity"><div class="cl" id="sgcl" role="listbox" aria-label="Matching cities"></div></div></div>
+    <p class="sub">Know a book set in a city or town? Any place in the world works. We check the book against Open Library and Google Books, and if it's real and set there, it goes straight onto the globe.</p>
+    <div class="cfield"><label for="sgcityq">City</label><div class="cbox"><input id="sgcityq" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sgcl" placeholder="Start typing any city or town…" autocomplete="off" spellcheck="false"><input type="hidden" name="city" id="sgcity"><input type="hidden" name="geoId" id="sggeo"><div class="cl" id="sgcl" role="listbox" aria-label="Matching cities"></div></div></div>
     <label>Title <input type="text" name="title" required maxlength="160" autocomplete="off" placeholder="Book title"></label>
     <label>Author <input type="text" name="author" required maxlength="120" autocomplete="off" placeholder="Author's name"></label>
     <fieldset><legend>Section</legend><label><input type="radio" name="section" value="fiction" checked> Fiction</label><label><input type="radio" name="section" value="nonfiction"> Non-fiction</label></fieldset>
@@ -1222,7 +1223,14 @@ addEventListener('claude:export',e=>e.detail.setRows('#body',C.flatMap(c=>[...c.
 // Books readers suggested, verified by the /api/suggest function and stored in suggestions.json.
 const SUGGEST_API=location.hostname.endsWith('github.io')?'https://reading-globe.vercel.app/api/suggest':'/api/suggest';
 const seen=new Set(C.flatMap(c=>[...c.f,...c.nf].map(b=>c.n+'|'+b[0].toLowerCase())));
+function addCity(name,p){
+  if(byName[name])return byName[name];
+  const c={id:slug(name),n:name,c:String(p.country||''),r:String(p.region||'Asia'),lat:+p.lat,lon:+p.lon,f:[],nf:[],t:0,kind:'set',isNew:true};
+  if(!isFinite(c.lat)||!isFinite(c.lon)||byId[c.id])return null;
+  C.push(c);byId[c.id]=c;byName[name]=c;return c;
+}
 function addBook(s){
+  if(!byName[s.city]&&s.place)addCity(s.city,s.place);
   const c=byName[s.city];if(!c||!s.title||!s.author)return false;
   const key=c.n+'|'+String(s.title).toLowerCase();if(seen.has(key))return false;seen.add(key);
   const b=[String(s.title),String(s.author),s.year||'',String(s.note||'')];b.set=c;
@@ -1233,7 +1241,7 @@ function addBook(s){
 function refresh(){if(sel)cityView(sel);else home();dirty=true}
 fetch('suggestions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
   let n=0;for(const s of j?.books||[])if(addBook(s))n++;
-  if(n)refresh();
+  if(n){const h=location.hash.slice(1);if(!sel&&byId[h]?.isNew)go(h,true);else refresh()}
 }).catch(()=>{});
 
 const dlg=document.getElementById('sug'),sform=document.getElementById('sugf'),scity=document.getElementById('sgcity'),smsg=document.getElementById('sgmsg'),ssend=document.getElementById('sgsend');
@@ -1241,20 +1249,40 @@ const scq=document.getElementById('sgcityq'),scl=document.getElementById('sgcl')
 // Old and local names, so typing "Bombay" finds Mumbai.
 const CALIAS={'Mumbai':'Bombay','Kolkata':'Calcutta','Chennai':'Madras','Bengaluru':'Bangalore','Varanasi':'Banaras Benares Kashi','Prayagraj':'Allahabad','Puducherry':'Pondicherry','Mysuru':'Mysore','Pune':'Poona','Shimla':'Simla','Kozhikode':'Calicut','Delhi':'New Delhi Dilli','Ho Chi Minh City':'Saigon','St Petersburg':'Saint Petersburg Leningrad','Istanbul':'Constantinople','Gdańsk':'Danzig','Odesa':'Odessa','Beijing':'Peking','Volgograd':'Stalingrad','New York':'NYC Manhattan','Washington, D.C.':'Washington DC','Mexico City':'Ciudad de Mexico'};
 const fold=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'');
-const CITIES=C.map(c=>({n:c.n,c:c.c,k:fold(c.n),a:fold(CALIAS[c.n]||''),x:fold(c.c)})).sort((a,b)=>a.n.localeCompare(b.n));
-let cOpts=[],cAct=-1;
-function pickCity(n){scity.value=n||'';scq.value=n||'';scq.classList.toggle('picked',!!n);closeCities()}
+const sgeo=document.getElementById('sggeo');
+const cities=()=>C.map(c=>({n:c.n,c:c.c,k:fold(c.n),a:fold(CALIAS[c.n]||''),x:fold(c.c),lat:c.lat,lon:c.lon}));
+const near=(a,b)=>Math.abs(a.lat-b.lat)<0.4&&Math.abs(a.lon-b.lon)<0.5;
+let cOpts=[],cAct=-1,cTimer=0,cAbort=null;
+function pickCity(n,geo){scity.value=n||'';sgeo.value=geo||'';scq.value=n||'';scq.classList.toggle('picked',!!n);closeCities()}
 function closeCities(){scl.classList.remove('on');scq.setAttribute('aria-expanded','false');scq.removeAttribute('aria-activedescendant');cAct=-1}
+function renderCities(q,remote,loading){
+  const score=c=>c.k.startsWith(q)?0:c.k.split(' ').some(w=>w.startsWith(q))?1:c.a.split(' ').some(w=>w.startsWith(q))?2:c.k.includes(q)?3:c.x.startsWith(q)?4:9;
+  const local=cities().map(c=>[score(c),c]).filter(([s])=>s<9).sort((a,b)=>a[0]-b[0]||a[1].n.localeCompare(b[1].n)).slice(0,5).map(([,c])=>c);
+  const far=(remote||[]).filter(g=>!cities().some(c=>c.k.split(' ')[0]===fold(g.name).split(' ')[0]&&near(c,{lat:g.latitude,lon:g.longitude})));
+  cOpts=[...local.map(c=>({n:c.n,sub:c.c})),...far.slice(0,8-local.length).map(g=>({n:g.name,geo:g.id,sub:[g.admin1,g.country].filter(Boolean).join(', '),isNew:true}))];
+  cAct=cOpts.length?0:-1;
+  scl.innerHTML=cOpts.length?cOpts.map((o,i)=>`<button type="button" role="option" id="sgo${i}" data-i="${i}" aria-selected="${i===cAct}">${esc(o.n)}<small>${esc(o.sub)}</small>${o.isNew?'<span class="new">New to the globe</span>':''}</button>`).join('')+(loading?'<div class="none">Searching more places…</div>':'')
+    :`<div class="none">${loading?'Searching…':'No city or town found by that name. Check the spelling.'}</div>`;
+  scl.classList.add('on');scq.setAttribute('aria-expanded','true');
+  if(cAct>=0)scq.setAttribute('aria-activedescendant','sgo0');else scq.removeAttribute('aria-activedescendant');
+}
 function showCities(){
   const q=fold(scq.value.trim());
-  const ex=CITIES.find(c=>c.k===q);scity.value=ex?ex.n:'';scq.classList.toggle('picked',!!ex);
+  const ex=cities().find(c=>c.k===q);scity.value=ex?ex.n:'';sgeo.value='';scq.classList.toggle('picked',!!ex);
+  clearTimeout(cTimer);cAbort?.abort();
   if(!q){closeCities();return}
-  const score=c=>c.k.startsWith(q)?0:c.k.split(' ').some(w=>w.startsWith(q))?1:c.a.split(' ').some(w=>w.startsWith(q))?2:c.k.includes(q)?3:c.x.startsWith(q)?4:9;
-  cOpts=CITIES.map(c=>[score(c),c]).filter(([s])=>s<9).sort((a,b)=>a[0]-b[0]).slice(0,8).map(([,c])=>c);
-  cAct=cOpts.length?0:-1;
-  scl.innerHTML=cOpts.length?cOpts.map((c,i)=>`<button type="button" role="option" id="sgo${i}" data-v="${esc(c.n)}" aria-selected="${i===cAct}">${esc(c.n)}<small>${esc(c.c)}</small></button>`).join(''):'<div class="none">No city by that name on the globe yet.</div>';
-  scl.classList.add('on');scq.setAttribute('aria-expanded','true');
-  if(cAct>=0)scq.setAttribute('aria-activedescendant','sgo0');
+  renderCities(q,[],q.length>=2);
+  if(q.length<2)return;
+  // Any city or town in the world (GeoNames data via Open-Meteo, free, no key).
+  cTimer=setTimeout(async()=>{
+    cAbort=new AbortController();
+    try{
+      const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(scq.value.trim())}&count=10&language=en&format=json`,{signal:cAbort.signal});
+      const j=await r.json();
+      if(fold(scq.value.trim())!==q)return;
+      renderCities(q,(j.results||[]).filter(g=>/^PPL/.test(g.feature_code||'PPL')),false);
+    }catch(e){if(e.name!=='AbortError'&&fold(scq.value.trim())===q)renderCities(q,[],false)}
+  },220);
 }
 function moveCity(d){
   if(!cOpts.length)return;cAct=(cAct+d+cOpts.length)%cOpts.length;
@@ -1267,11 +1295,11 @@ scq.addEventListener('keydown',e=>{
   const open=scl.classList.contains('on');
   if(e.key==='ArrowDown'){e.preventDefault();open?moveCity(1):showCities()}
   else if(e.key==='ArrowUp'&&open){e.preventDefault();moveCity(-1)}
-  else if(e.key==='Enter'&&open&&cAct>=0){e.preventDefault();pickCity(cOpts[cAct].n);sform.elements.title.focus()}
+  else if(e.key==='Enter'&&open&&cAct>=0){e.preventDefault();pickCity(cOpts[cAct].n,cOpts[cAct].geo);sform.elements.title.focus()}
   else if(e.key==='Escape'&&open){e.preventDefault();e.stopPropagation();closeCities()}
 });
 scl.addEventListener('mousedown',e=>e.preventDefault());
-scl.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){pickCity(b.dataset.v);sform.elements.title.focus()}});
+scl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){const o=cOpts[+b.dataset.i];pickCity(o.n,o.geo);sform.elements.title.focus()}});
 scq.addEventListener('blur',()=>setTimeout(closeCities,100));
 const say=(t,k)=>{smsg.textContent=t;smsg.className='msg on '+k};
 function openSuggest(city){
@@ -1283,8 +1311,8 @@ document.getElementById('sgx').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 sform.addEventListener('submit',async e=>{
   e.preventDefault();
-  const f=Object.fromEntries(new FormData(sform));
-  if(!f.city){scq.focus();return say(scq.value.trim()?'Pick a city from the suggestions as you type.':'Please type a city.','bad')}
+  const f=Object.fromEntries(new FormData(sform));if(!f.geoId)delete f.geoId;
+  if(!f.city){scq.focus();return say(scq.value.trim()?'Pick the place from the suggestions as you type.':'Please type a city or town.','bad')}
   if(f.title.trim().length<2||f.author.trim().length<2)return say('Please give the title and the author.','bad');
   ssend.disabled=true;ssend.textContent='Checking…';say('Looking the book up in Open Library and Google Books…','warn');
   try{

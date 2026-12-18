@@ -13,10 +13,10 @@ Find the city in `RAW` (or add it to `EXTRA`) and add an entry:
 `["Title", "Author", Year, "One-line note", "Language (optional)"]`
 
 ## Reader suggestions
-Visitors can suggest a book for any city on the globe (**Suggest a book** in the sidebar, or the link at the bottom of a city's shelf).
+Visitors can suggest a book for any city or town in the world (**Suggest a book** in the sidebar, or the link at the bottom of a city's shelf).
 `api/suggest.js` (a Vercel function) checks each one:
 
-1. The city must already be on the globe.
+1. The city is typed with suggestions: cities already on the globe first, then any town worldwide (GeoNames data via the free Open-Meteo geocoding API). A verified book for a new place adds it to the globe as a new dot.
 2. The book is looked up on Open Library, then Google Books, to confirm it exists and get its proper title, author and year.
 3. It must be linked to that city in the book's subject places, subjects or description (old names count: Bombay, Calcutta, Saigon…).
 4. If it's verified and not already listed, it's committed to `suggestions.json`, which redeploys the site, so it's live in about a minute.
