@@ -38,11 +38,14 @@ button,input{font:inherit;color:inherit}
 .ctrl{position:absolute;left:16px;bottom:16px;display:flex;gap:8px}
 .ctrl button{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff40;background:#0b144099;color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(6px)}
 .ctrl button:hover{background:#ffffff26}
-.tools{position:absolute;right:16px;top:16px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.stage .tog{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 8px;border-radius:22px;border:1px solid #ffffff40;background:#0b1440a6;color:#fff;cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap;backdrop-filter:blur(6px)}
+.tools{position:absolute;right:16px;top:16px;z-index:3;display:flex;gap:8px}
+.stage .tog{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid #ffffff40;background:#0b1440a6;color:#fff;cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap;backdrop-filter:blur(6px)}
 .stage .tog:hover{background:#1b2a6ecc}
-.stage .sty{padding:0 14px 0 10px}
-.brand{max-width:calc(100% - 210px)!important}
+.stage .tog[aria-checked=true]{background:#1fc79a;border-color:#1fc79a}
+.stage .tog[aria-expanded=true],.stage .tog[aria-pressed=true]{background:#fff;color:#0b1440}
+.stage.pastel .tog[aria-checked=true]{background:#86dcbc}
+.stage.pastel .tog[aria-expanded=true],.stage.pastel .tog[aria-pressed=true]{background:#f9c3ee}
+.brand{max-width:calc(100% - 190px)!important}
 .stage.pastel{background-color:#fdf8f2;background-image:repeating-linear-gradient(90deg,#f7a8a833 0 26px,#0000 26px 52px,#9fd9a833 52px 78px,#0000 78px 104px,#a8c4f033 104px 130px,#0000 130px 156px,#ffd59a33 156px 182px,#0000 182px 208px),repeating-linear-gradient(0deg,#9fd9a833 0 26px,#0000 26px 52px,#f7a8d233 52px 78px,#0000 78px 104px,#a8c4f033 104px 130px,#0000 130px 156px,#f7a8a833 156px 182px,#0000 182px 208px);color:#3a3550}
 .stage.pastel::before{background:linear-gradient(#fdf8f2e6,#fdf8f200)}
 .stage.pastel .brand h1{color:#3a3550}
@@ -54,7 +57,7 @@ button,input{font:inherit;color:inherit}
 .stage.pastel #zin{background:#f9c3ee}.stage.pastel #zout{background:#c6f2b8}.stage.pastel #home{background:#ffb8b8}
 .stage.pastel .hint{color:#5f5a78}
 .stage.pastel #load{color:#5f5a78}
-@media(max-width:600px){.brand{max-width:calc(100% - 170px)!important}.stage .tog{font-size:13px;height:40px}}
+@media(max-width:600px){.brand{max-width:calc(100% - 170px)!important}.stage .tog{width:44px;height:44px}.tools{gap:6px;right:12px}}
 .hint{position:absolute;right:16px;bottom:24px;font-size:13px;color:#aeb4d8;pointer-events:none}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:#c9cde8;font-size:15px;pointer-events:none}
 @media(max-width:600px){.hint{display:none}.brand p{display:none}}
@@ -64,9 +67,9 @@ button,input{font:inherit;color:inherit}
   <div id="load">Loading the world…</div>
   <div class="brand"><h1>The Reading Globe</h1><p>Spin the world, land on a city, find the books set there.</p></div>
   <div class="tools">
-    <button id="mode" class="tog" role="switch" aria-checked="false"><span class="knob"></span>Author mode</button>
-    <button id="panelbtn" class="tog sty" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span id="panellab">Browse</span></button>
-    <button id="style" class="tog sty" aria-pressed="false" aria-label="Switch to pastel style"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7h2.1A4.3 4.3 0 0 0 21 11c0-4.4-4-8-9-8z" fill="#fff" stroke="#3a3550" stroke-width="1.4"/><circle cx="7.5" cy="11" r="1.6" fill="#f7a8d2"/><circle cx="10" cy="7" r="1.6" fill="#9fd9a8"/><circle cx="14.5" cy="7" r="1.6" fill="#a8c4f0"/><circle cx="17.5" cy="10.5" r="1.6" fill="#ffc29e"/></svg><span id="stylab">Pastel</span></button>
+    <button id="mode" class="tog" role="switch" aria-checked="false" aria-label="Author mode: show where writers were born" title="Author mode"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 3c-6 0-11 4.5-12.5 11L6 20l1 1 1.6-4.4C14 16 19 11 20 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 14c2-3 4.5-5.5 8-7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    <button id="panelbtn" class="tog" aria-expanded="false" aria-controls="panel" aria-label="Open the city list" title="Browse cities"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    <button id="style" class="tog" aria-pressed="false" aria-label="Switch to pastel style" title="Pastel style"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7h2.1A4.3 4.3 0 0 0 21 11c0-4.4-4-8-9-8z" fill="#fff" stroke="#3a3550" stroke-width="1.4"/><circle cx="7.5" cy="11" r="1.6" fill="#f7a8d2"/><circle cx="10" cy="7" r="1.6" fill="#9fd9a8"/><circle cx="14.5" cy="7" r="1.6" fill="#a8c4f0"/><circle cx="17.5" cy="10.5" r="1.6" fill="#ffc29e"/></svg></button>
   </div>
   <div class="ctrl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="home" aria-label="Back to whole globe">⌂</button></div>
   <div class="hint">Drag to spin · scroll or pinch to zoom · tap a dot</div>
@@ -1035,7 +1038,7 @@ const app=document.getElementById('app'),pbtn=document.getElementById('panelbtn'
 function setPanel(open){
   app.classList.toggle('closed',!open);
   pbtn.setAttribute('aria-expanded',String(open));
-  document.getElementById('panellab').textContent=open?'Hide list':'Browse';
+  pbtn.setAttribute('aria-label',open?'Hide the city list':'Open the city list');pbtn.title=open?'Hide list':'Browse cities';
   dirty=true;
 }
 pbtn.onclick=()=>setPanel(app.classList.contains('closed'));
@@ -1046,7 +1049,7 @@ const PAST=['#fbf3a6','#cfeea8','#f9c6e4','#fdd4b4','#c4ecdb','#e3d3f5','#fff0b8
 const styBtn=document.getElementById('style');
 function setStyle(p){
   pastel=p;stage.classList.toggle('pastel',p);styBtn.setAttribute('aria-pressed',String(p));
-  document.getElementById('stylab').textContent=p?'Classic':'Pastel';
+  styBtn.title=p?'Classic style':'Pastel style';
   styBtn.setAttribute('aria-label',p?'Switch to classic style':'Switch to pastel style');
   try{localStorage.setItem('rg-style',p?'pastel':'classic')}catch(_){}
   dirty=true;
