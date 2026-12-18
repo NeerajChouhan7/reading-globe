@@ -537,6 +537,17 @@ const RAW=[
  ["Town Planning towards City Development","Patrick Geddes",1918,"Geddes's report to the Holkar durbar on how Indore should grow."]]],
 ["Dewas","India","Asia",22.97,76.05,[],[
  ["The Hill of Devi","E. M. Forster",1953,"Forster's letters from his time as secretary to the Maharaja of Dewas, near Indore."]]],
+["Raipur","India","Asia",21.24,81.63,[
+ ["Naukar Ki Kameez","Vinod Kumar Shukla",1979,"A poor clerk and his wife in an unnamed small town of Shukla's Chhattisgarh, where he lived and taught.","Hindi"],
+ ["Deewar Mein Ek Khirkee Rehti Thi","Vinod Kumar Shukla",1997,"A small-town lecturer, his wife, and a window in the wall that opens onto another world.","Hindi"]],[]],
+["Kalimpong","India","Asia",27.06,88.47,[
+ ["The Inheritance of Loss","Kiran Desai",2006,"A retired judge, his granddaughter and their cook in a crumbling house below Kanchenjunga."]],[]],
+["Ghazipur","India","Asia",25.58,83.58,[
+ ["Sea of Poppies","Amitav Ghosh",2008,"Deeti, a widow from the opium fields near Ghazipur, boards a ship bound for Mauritius."]],[]],
+["Shillong","India","Asia",25.58,91.89,[
+ ["Lunatic in My Head","Anjum Hasan",2007,"Three people living mostly in their heads in 1990s Shillong."]],[]],
+["Mysuru","India","Asia",12.3,76.64,[
+ ["Swami and Friends","R. K. Narayan",1935,"Schoolboy Swaminathan in Malgudi, the small South Indian town Narayan created while living in Mysore."]],[]],
 ["Prayagraj","India","Asia",25.44,81.85,[
  ["Gunahon Ka Devta","Dharamvir Bharati",1949,"Chander and Sudha's doomed love in 1940s Allahabad, one of Hindi's best-loved novels.","Hindi"]],[]],
 ["Purnia","India","Asia",25.78,87.47,[
@@ -562,11 +573,13 @@ const RAW=[
 
 // extra books merged into cities above: city -> [fiction, nonfiction]
 const EXTRA={
-"Delhi":[[["Ek Chithda Sukh","Nirmal Verma",1979,"A boy on the edge of his cousin's Delhi theatre group in the 1960s.","Hindi"],["Mirat-ul-Uroos","Nazir Ahmad",1869,"Two sisters in a Delhi household; an early classic of the Urdu novel.","Urdu"]],[]],
+"Delhi":[[["Clear Light of Day","Anita Desai",1980,"Siblings reunite in their Old Delhi family home, remembering Partition summers."],["Tomb of Sand","Geetanjali Shree",2018,"An 80-year-old Delhi widow gets up from her bed and sets off for Pakistan; International Booker winner.","Hindi"],["Ek Chithda Sukh","Nirmal Verma",1979,"A boy on the edge of his cousin's Delhi theatre group in the 1960s.","Hindi"],["Mirat-ul-Uroos","Nazir Ahmad",1869,"Two sisters in a Delhi household; an early classic of the Urdu novel.","Urdu"]],[]],
 "Varanasi":[[["Kashi Ka Assi","Kashinath Singh",2002,"Talk, tea and politics at Assi Ghat, in earthy Banarasi Hindi.","Hindi"]],[]],
 "Lucknow":[[["Shatranj Ke Khiladi","Munshi Premchand",1924,"Two nobles play chess while the British take Awadh.","Hindi / Urdu"]],[["The Last King in India","Rosie Llewellyn-Jones",2014,"Wajid Ali Shah, the poet-king of Awadh, and his exile."]]],
-"Kolkata":[[["Mother of 1084","Mahasweta Devi",1974,"A mother learns about her dead son's Naxalite life.","Bengali"],["Those Days","Sunil Gangopadhyay",1981,"Nineteenth-century Calcutta and the Bengal Renaissance.","Bengali"]],[]],
-"Mumbai":[[["Bombay Stories","Saadat Hasan Manto",2012,"Manto's Urdu stories of the city's streets, studios and brothels, collected in English.","Urdu"]],[]],
+"Kolkata":[[["The Lives of Others","Neel Mukherjee",2014,"A Calcutta paper merchant's family unravels as a grandson joins the Naxalites."],["The Calcutta Chromosome","Amitav Ghosh",1995,"A mystery about malaria research and secret knowledge in Calcutta."],["Mother of 1084","Mahasweta Devi",1974,"A mother learns about her dead son's Naxalite life.","Bengali"],["Those Days","Sunil Gangopadhyay",1981,"Nineteenth-century Calcutta and the Bengal Renaissance.","Bengali"]],[]],
+"Mumbai":[[["Bombay Stories","Saadat Hasan Manto",2012,"Manto's Urdu stories of the city's streets, studios and brothels, collected in English.","Urdu"],["Narcopolis","Jeet Thayil",2012,"Opium dens of 1970s Old Bombay, told through an opium-dream haze."],["Low","Jeet Thayil",2020,"A grieving widower's drug-fuelled weekend in the new, very rich Bombay."],["Serious Men","Manu Joseph",2010,"A clerk at a Bombay research institute schemes to pass off his son as a genius."],["Last Man in Tower","Aravind Adiga",2011,"A retired teacher refuses a developer's offer for his Vakola housing society."],["The Death of Vishnu","Manil Suri",2001,"The odd-job man dying on the stairs of a Bombay apartment block."],["Baumgartner's Bombay","Anita Desai",1988,"A German Jew who fled the Nazis grows old in Bombay."],["Em and the Big Hoom","Jerry Pinto",2012,"A Bombay family living with a mother's manic depression, told with love and wit."]],[]],
+"Bengaluru":[[["Ghachar Ghochar","Vivek Shanbhag",2013,"A family's sudden wealth from a spice business slowly curdles their lives.","Kannada"]],[]],
+"Pune":[[["Cobalt Blue","Sachin Kundalkar",2006,"A brother and sister in Pune fall for the same enigmatic lodger.","Marathi"]],[]],
 "Shimla":[[["Lal Teen Ki Chhat","Nirmal Verma",1974,"A girl's lonely adolescence in the Shimla hills.","Hindi"]],[["Imperial Simla","Pamela Kanwar",1990,"How the summer capital of British India was built and lived in."]]],
 "Oslo":[[],[["One of Us","Åsne Seierstad",2013,"The 2011 attacks in Oslo and on Utøya, and the lives they ended."]]],
 "Tangier":[[],[["Tangier: City of the Dream","Iain Finlayson",1992,"The writers and drifters of the International Zone."]]],
@@ -705,16 +718,21 @@ const BIRTH=[
 ["Karachi","Pakistan","Asia",24.86,67.0,["Bapsi Sidhwa","Bapsi Sidhwa (ed.)"]],
 ["Hadali","Pakistan","Asia",32.3,72.2,["Khushwant Singh"]],
 ["Delhi",["Ahmed Ali","Vikram Chandra"]],
-["Mumbai",["Rudyard Kipling","Salman Rushdie","Rohinton Mistry","Indra Sinha","Vijay Tendulkar"]],
-["Kolkata",["Suketu Mehta","Amitav Ghosh","Amit Chaudhuri"]],
-["Chennai",["Aravind Adiga"]],
+["Mumbai",["Rudyard Kipling","Salman Rushdie","Rohinton Mistry","Indra Sinha","Vijay Tendulkar","Jerry Pinto","Manil Suri"]],
+["Kolkata",["Suketu Mehta","Amitav Ghosh","Amit Chaudhuri","Neel Mukherjee"]],
+["Chennai",["Aravind Adiga","R. K. Narayan"]],
 ["Shimla",["Nirmal Verma"]],
+["Rajnandgaon","India","Asia",21.1,81.03,["Vinod Kumar Shukla"]],
+["Mussoorie","India","Asia",30.46,78.07,["Anita Desai"]],
+["Chandigarh","India","Asia",30.73,76.78,["Kiran Desai"]],
+["Mainpuri","India","Asia",27.23,79.02,["Geetanjali Shree"]],
+["Shillong",["Arundhati Roy","Anjum Hasan"]],
 ["Prayagraj",["Dharamvir Bharati"]],
 ["Kozhikode",["S. K. Pottekkatt"]],
 ["Lucknow",["Mirza Hadi Ruswa"]],
 ["Motihari","India","Asia",26.65,84.92,["George Orwell"]],
 ["Jalandhar","India","Asia",31.33,75.58,["Lawrence Durrell"]],
-["Shillong","India","Asia",25.58,91.89,["Arundhati Roy"]],
+
 ["Kasauli","India","Asia",30.9,76.97,["Ruskin Bond"]],
 ["Lamhi","India","Asia",25.29,82.92,["Munshi Premchand"]],
 ["Aurahi Hingna","India","Asia",26.15,87.45,["Phanishwar Nath Renu"]],
