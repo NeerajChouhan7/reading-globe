@@ -1,6 +1,6 @@
 # The Reading Globe
 
-An interactive 3D globe of books set in real cities and small towns. Spin and zoom the world, tap a city, and browse the fiction and non-fiction set there — including Hindi, Urdu, Bengali, Marathi, Tamil and Malayalam books. Flip on **Author mode** (top right of the globe) to see the cities, towns and villages where the writers were born, and use the palette button for a pastel style.
+An interactive 3D globe of books set in real cities and small towns. Spin and zoom the world, tap a city, and browse the fiction and non-fiction set there — including Hindi, Urdu, Bengali, Marathi, Tamil and Malayalam books. Flip on **Author mode** (top right of the globe) to see the cities, towns and villages where the writers were born.
 
 **Live site:** served with GitHub Pages from this repository.
 
