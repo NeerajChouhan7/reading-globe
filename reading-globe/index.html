@@ -1011,7 +1011,7 @@ function home(){
   ${regions.map(r=>`<div class="region">${esc(r)}</div><div class="chips">${D.filter(c=>c.r===r).map(c=>`<button data-c="${c.id}">${esc(c.n)}<em>${c.t}</em></button>`).join('')}</div>`).join('')}`;
   document.getElementById('rnd').onclick=()=>{const p=data().filter(c=>c!==sel);go(p[Math.floor(Math.random()*p.length)].id)};
 }
-const bookHTML=(b,born,alsoCity)=>`<div class="book"><div class="spine" style="background:${spine(b[0])}"></div><div><h4>${esc(b[0])}</h4>${born?`<button class="setin" data-c="${b.set.id}">${b.set.id===born.setId?'Set here too':'Story takes place in '+esc(b.set.n)} →</button>`:''}${alsoCity?`<button class="also" type="button" data-also-here data-title="${esc(b[0])}" data-author="${esc(b[1])}" data-section="${alsoCity.f.includes(b)?'fiction':'nonfiction'}" aria-label="Suggest ${esc(b[0])} for another city">It's also here…</button>`:''}<div class="by">${esc(b[1])} · ${b[2]}${b[4]? ` <span class="lang">${esc(b[4])}</span>` : ''}</div><p>${esc(b[3])}</p><a href="https://www.amazon.in/s?k=${encodeURIComponent(b[0]+' '+b[1])}&tag=neervj-21" target="_blank" rel="sponsored noopener">Buy on Amazon ↗</a></div></div>`;
+const bookHTML=(b,born,alsoCity)=>`<div class="book"><div class="spine" style="background:${spine(b[0])}"></div><div><h4>${esc(b[0])}</h4>${born?`<button class="setin" data-c="${b.set.id}">${b.set.id===born.setId?'Set here too':'Story takes place in '+esc(b.set.n)} →</button>`:''}${alsoCity?`<button class="also" type="button" data-also-here data-title="${esc(b[0])}" data-author="${esc(b[1])}" data-section="${alsoCity.f.includes(b)?'fiction':'nonfiction'}" data-source-city="${esc(alsoCity.n)}" aria-label="Suggest ${esc(b[0])} for another city">It's also here…</button>`:''}<div class="by">${esc(b[1])} · ${b[2]}${b[4]? ` <span class="lang">${esc(b[4])}</span>` : ''}</div><p>${esc(b[3])}</p><a href="https://www.amazon.in/s?k=${encodeURIComponent(b[0]+' '+b[1])}&tag=neervj-21" target="_blank" rel="sponsored noopener">Buy on Amazon ↗</a></div></div>`;
 function cityView(c){
   body.innerHTML=`<button class="back" id="bk">← All ${c.kind==='born'?'birthplaces':'cities'}</button>
   <div class="city"><h2>${esc(c.n)}</h2><p class="ctry">${esc(c.c)} · ${Math.abs(c.lat).toFixed(2)}°${c.lat>=0?'N':'S'}, ${Math.abs(c.lon).toFixed(2)}°${c.lon>=0?'E':'W'}</p></div>
@@ -1030,7 +1030,8 @@ body.addEventListener('click',e=>{
     openSuggest('',{
       title:also.dataset.title,
       author:also.dataset.author,
-      section:also.dataset.section
+      section:also.dataset.section,
+      sourceCity:also.dataset.sourceCity
     });
     return;
   }
@@ -1325,11 +1326,17 @@ scq.addEventListener('blur',()=>setTimeout(closeCities,100));
 const say=(t,k)=>{smsg.textContent=t;smsg.className='msg on '+k};
 function openSuggest(city,book){
   sform.reset();smsg.className='msg';ssend.disabled=false;ssend.textContent='Check & add';
+  const heading=document.getElementById('sugh'),intro=dlg.querySelector('.sub');
   pickCity(city||'');
   if(book){
+    heading.textContent='Suggest another city for this book';
+    intro.textContent='This book already appears on '+(book.sourceCity||'another city shelf')+'. Choose another city where its story is also set. We will verify the new city before adding it.';
     sform.elements.title.value=book.title||'';
     sform.elements.author.value=book.author||'';
     if(book.section)sform.elements.section.value=book.section;
+  }else{
+    heading.textContent='Suggest a book';
+    intro.textContent="Know a book set in a city or town? Any place in the world works. We check Open Library and Google Books first. If it isn't listed there, you can check Goodreads and send a matching book for a quick human review.";
   }
   dlg.showModal();
   (city?sform.elements.title:scq).focus();
