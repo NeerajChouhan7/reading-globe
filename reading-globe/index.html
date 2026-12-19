@@ -1358,6 +1358,7 @@ sform.addEventListener('submit',async e=>{
   if(!f.city){scq.focus();return say(scq.value.trim()?'Pick the place from the suggestions as you type.':'Please type a city or town.','bad')}
   if(f.title.trim().length<2||f.author.trim().length<2)return say('Please give the title and the author.','bad');
   sendSuggestion(f);
+});
 
 /* ---------- world data ---------- */
 const load=document.getElementById('load');
