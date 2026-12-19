@@ -98,6 +98,50 @@ async function getFile(path) {
   return { text: Buffer.from(j.content, 'base64').toString('utf8'), sha: j.sha };
 }
 
+const REVIEW_PATH = 'reading-globe/review-queue.json';
+
+// Save unverified reader suggestions without requiring GitHub Issues permission.
+// This file is a private-to-the-project editorial queue in the repository, not loaded by the globe.
+async function appendReviewQueue(entry) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const current = await getFile(REVIEW_PATH);
+    const queue = current.text ? JSON.parse(current.text) : { books: [] };
+    if (!Array.isArray(queue.books)) throw new Error('Invalid review queue format');
+
+    const duplicate = queue.books.find(x =>
+      norm(x.city) === norm(entry.city) &&
+      titleKey(x.title) === titleKey(entry.title) &&
+      authorMatches(entry.author, [x.author])
+    );
+    if (duplicate) return { duplicate: true, entry: duplicate };
+
+    const queued = {
+      ...entry,
+      reviewStatus: 'pending',
+      reviewSubmittedAt: new Date().toISOString(),
+    };
+    queue.books.push(queued);
+
+    const put = await gh(`/contents/${encodeURI(REVIEW_PATH)}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: `Queue book for review: ${entry.title} (${entry.city})`,
+        content: Buffer.from(JSON.stringify(queue, null, 2) + '\\n').toString('base64'),
+        branch: BRANCH,
+        ...(current.sha ? { sha: current.sha } : {}),
+      }),
+    });
+    if (put.ok) return { duplicate: false, entry: queued };
+    if (put.status !== 409) {
+      if (put.status === 403 || put.status === 404) {
+        throw new Error(`GitHub ${REVIEW_PATH} → ${put.status} (check GITHUB_TOKEN Contents: Read and write permission)`);
+      }
+      throw new Error(`GitHub ${REVIEW_PATH} → ${put.status}`);
+    }
+  }
+  throw new Error('Review queue kept conflicting; try again');
+}
+
 // Cities and books already on the globe, read by running the data part of the page's script.
 function readShelf(html) {
   const a = html.indexOf('const RAW=['), b = html.indexOf('const slug=');
@@ -253,35 +297,23 @@ module.exports = async function handler(req, res) {
         });
       }
 
-      // Goodreads confirmation is reader-supplied, not an API verification. Create an
-      // editorial issue instead of publishing the book automatically.
+      // Goodreads confirmation is reader-supplied, not an API verification.
+      // Queue it for editorial review without requiring GitHub Issues permission.
       const reviewEntry = {
         city, section, title, author, year: null,
         note: note || 'A reader’s pick for ' + city + '.',
         added: new Date().toISOString().slice(0, 10),
         source: 'goodreads-manual',
         evidence: 'reader-confirmed Goodreads listing; city setting pending human review',
+        goodreadsUrl,
         ...(newPlace ? { place: newPlace } : {}),
       };
-      const issue = await gh('/issues', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: 'Goodreads book suggestion: ' + title + ' (' + city + ')',
-          labels: ['enhancement'],
-          body:
-            'A reader confirmed that they found this exact title and author on Goodreads. Please verify the edition and whether the book is actually set in **' + city + '** before publishing.\n\n' +
-            '- **Title:** ' + title + '\n- **Author:** ' + author + '\n- **Year:** Not confirmed\n- **Section:** ' + section + '\n' +
-            '- **Goodreads search:** ' + goodreadsUrl + '\n' +
-            (newPlace ? '- **New place on the globe:** ' + city + ', ' + newPlace.country + ' (' + newPlace.lat + ', ' + newPlace.lon + ')\n' : '') +
-            '- **Reader’s note:** ' + (note || '—') + '\n\n' +
-            'Goodreads confirms the reader can find a matching listing; it does not prove the city setting. If the setting is confirmed, add this to reading-globe/suggestions.json under books and fill in the publication year:\n\n```json\n' +
-            JSON.stringify({ ...reviewEntry, evidence: 'manual review' }, null, 2) + '\n```',
-        }),
-      });
-      if (!issue.ok) throw new Error('Could not open Goodreads review issue: ' + issue.status);
+      const queued = await appendReviewQueue(reviewEntry);
       return res.status(200).json({
-        status: 'review',
-        message: 'Thanks. “' + title + '” by ' + author + ' has been sent for human review. We’ll verify that it belongs on the ' + city + ' shelf before adding it to the globe.',
+        status: queued.duplicate ? 'duplicate' : 'review',
+        message: queued.duplicate
+          ? 'This book is already waiting for review.'
+          : 'Thanks. “' + title + '” by ' + author + ' has been added to the review queue. We’ll verify that it belongs on the ' + city + ' shelf before adding it to the globe.',
       });
     }
 
@@ -307,21 +339,16 @@ module.exports = async function handler(req, res) {
     };
 
     if (!evidence && process.env.AUTO_PUBLISH_UNCONFIRMED_PLACE !== 'true') {
-      const issue = await gh('/issues', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: `Book suggestion: ${book.title} (${city})`,
-          labels: ['enhancement'],
-          body: `A reader suggested a book the globe couldn't confirm is set in **${city}**.\n\n` +
-            `- **Title:** ${book.title}\n- **Author:** ${book.author}\n- **Year:** ${book.year || '?'}\n- **Section:** ${section}\n` +
-            (newPlace ? `- **New place on the globe:** ${city}, ${newPlace.country} (${newPlace.lat}, ${newPlace.lon})\n` : '') +
-            `- **Reader's note:** ${note || '—'}\n- **Found via:** ${book.source}\n\n` +
-            'To publish it, add this to `reading-globe/suggestions.json` under `books`:\n\n```json\n' +
-            JSON.stringify({ ...entry, evidence: 'manual review' }, null, 2) + '\n```',
-        }),
+      const queued = await appendReviewQueue({
+        ...entry,
+        evidence: 'book listing found; city setting pending human review',
       });
-      if (!issue.ok) throw new Error('Could not open review issue: ' + issue.status);
-      return res.status(200).json({ status: 'review', message: `We found “${book.title}” by ${book.author}, but couldn't confirm it's set in ${city}. It's been sent for a quick review.` });
+      return res.status(200).json({
+        status: queued.duplicate ? 'duplicate' : 'review',
+        message: queued.duplicate
+          ? 'This book is already waiting for review.'
+          : 'We found the book, but could not confirm that it is set in ' + city + '. It has been added to the review queue for a quick human check.',
+      });
     }
 
     // Commit to suggestions.json (retry once if someone else committed in between).
