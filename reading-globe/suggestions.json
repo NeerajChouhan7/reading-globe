@@ -1,3 +1,1627 @@
 {
-  "books": []
+  "books": [
+    {
+      "city": "Copenhagen",
+      "section": "fiction",
+      "title": "Smilla's Sense of Snow",
+      "author": "Peter Høeg",
+      "year": 1992,
+      "note": "A Greenlandic-Danish woman investigates a boy's death through Copenhagen's streets.",
+      "place": {
+        "country": "Denmark",
+        "region": "Europe",
+        "lat": 55.6761,
+        "lon": 12.5683
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Copenhagen",
+      "section": "fiction",
+      "title": "The Keeper of Lost Causes",
+      "author": "Jussi Adler-Olsen",
+      "year": 2007,
+      "note": "A Copenhagen detective reopens the case of a missing politician.",
+      "place": {
+        "country": "Denmark",
+        "region": "Europe",
+        "lat": 55.6761,
+        "lon": 12.5683
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Copenhagen",
+      "section": "fiction",
+      "title": "The Absent One",
+      "author": "Jussi Adler-Olsen",
+      "year": 2008,
+      "note": "Department Q follows a case involving a wealthy Copenhagen boarding-school circle.",
+      "place": {
+        "country": "Denmark",
+        "region": "Europe",
+        "lat": 55.6761,
+        "lon": 12.5683
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Copenhagen",
+      "section": "nonfiction",
+      "title": "The Copenhagen Trilogy",
+      "author": "Tove Ditlevsen",
+      "year": 1967,
+      "note": "A memoir of childhood, youth and adulthood in working-class Copenhagen.",
+      "place": {
+        "country": "Denmark",
+        "region": "Europe",
+        "lat": 55.6761,
+        "lon": 12.5683
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Budapest",
+      "section": "fiction",
+      "title": "The Paul Street Boys",
+      "author": "Ferenc Molnár",
+      "year": 1906,
+      "note": "Schoolboys defend an empty lot in late-nineteenth-century Budapest.",
+      "place": {
+        "country": "Hungary",
+        "region": "Europe",
+        "lat": 47.4979,
+        "lon": 19.0402
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Budapest",
+      "section": "fiction",
+      "title": "The Door",
+      "author": "Magda Szabó",
+      "year": 1987,
+      "note": "A writer and her fiercely private housekeeper form an uneasy bond in Budapest.",
+      "place": {
+        "country": "Hungary",
+        "region": "Europe",
+        "lat": 47.4979,
+        "lon": 19.0402
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Budapest",
+      "section": "fiction",
+      "title": "Journey by Moonlight",
+      "author": "Antal Szerb",
+      "year": 1937,
+      "note": "A honeymoon in Italy unsettles a man whose life began in Budapest.",
+      "place": {
+        "country": "Hungary",
+        "region": "Europe",
+        "lat": 47.4979,
+        "lon": 19.0402
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Budapest",
+      "section": "fiction",
+      "title": "The Invisible Bridge",
+      "author": "Julie Orringer",
+      "year": 2010,
+      "note": "A Hungarian Jewish family faces the rise of fascism, with Budapest at the centre.",
+      "place": {
+        "country": "Hungary",
+        "region": "Europe",
+        "lat": 47.4979,
+        "lon": 19.0402
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Warsaw",
+      "section": "fiction",
+      "title": "The Beautiful Mrs. Seidenman",
+      "author": "Andrzej Szczypiorski",
+      "year": 1986,
+      "note": "A Jewish widow tries to survive Nazi-occupied Warsaw in 1943.",
+      "place": {
+        "country": "Poland",
+        "region": "Europe",
+        "lat": 52.2297,
+        "lon": 21.0122
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Warsaw",
+      "section": "fiction",
+      "title": "The Warsaw Anagrams",
+      "author": "Richard Zimler",
+      "year": 2011,
+      "note": "A Jewish psychiatrist investigates a series of deaths in the Warsaw Ghetto.",
+      "place": {
+        "country": "Poland",
+        "region": "Europe",
+        "lat": 52.2297,
+        "lon": 21.0122
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Warsaw",
+      "section": "nonfiction",
+      "title": "The Pianist",
+      "author": "Władysław Szpilman",
+      "year": 1946,
+      "note": "A pianist's memoir of hiding and surviving in wartime Warsaw.",
+      "place": {
+        "country": "Poland",
+        "region": "Europe",
+        "lat": 52.2297,
+        "lon": 21.0122
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Warsaw",
+      "section": "nonfiction",
+      "title": "The Zookeeper's Wife",
+      "author": "Diane Ackerman",
+      "year": 2007,
+      "note": "The true story of a Warsaw couple who sheltered Jews during the occupation.",
+      "place": {
+        "country": "Poland",
+        "region": "Europe",
+        "lat": 52.2297,
+        "lon": 21.0122
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Helsinki",
+      "section": "fiction",
+      "title": "The Healer",
+      "author": "Antti Tuomainen",
+      "year": 2010,
+      "note": "A journalist searches a climate-disrupted Helsinki for his missing wife.",
+      "place": {
+        "country": "Finland",
+        "region": "Europe",
+        "lat": 60.1699,
+        "lon": 24.9384
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Helsinki",
+      "section": "fiction",
+      "title": "The Rabbit Factor",
+      "author": "Antti Tuomainen",
+      "year": 2020,
+      "note": "A Helsinki actuary inherits an adventure park and a dangerous set of problems.",
+      "place": {
+        "country": "Finland",
+        "region": "Europe",
+        "lat": 60.1699,
+        "lon": 24.9384
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Glasgow",
+      "section": "fiction",
+      "title": "Lanark",
+      "author": "Alasdair Gray",
+      "year": 1981,
+      "note": "A surreal portrait of Glasgow through its fictional double, Unthank.",
+      "place": {
+        "country": "United Kingdom",
+        "region": "Europe",
+        "lat": 55.8642,
+        "lon": -4.2518
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Glasgow",
+      "section": "fiction",
+      "title": "No Mean City",
+      "author": "Alexander McArthur and H. Kingsley Long",
+      "year": 1935,
+      "note": "A hard-edged portrait of working-class life in the Gorbals.",
+      "place": {
+        "country": "United Kingdom",
+        "region": "Europe",
+        "lat": 55.8642,
+        "lon": -4.2518
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Glasgow",
+      "section": "fiction",
+      "title": "The Dear Green Place",
+      "author": "Archie Hind",
+      "year": 1966,
+      "note": "A young Glasgow writer struggles between ambition and family life.",
+      "place": {
+        "country": "United Kingdom",
+        "region": "Europe",
+        "lat": 55.8642,
+        "lon": -4.2518
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Glasgow",
+      "section": "fiction",
+      "title": "The Trick Is to Keep Breathing",
+      "author": "Janice Galloway",
+      "year": 1989,
+      "note": "A Glasgow teacher's grief and mental unravelling, told in fragments.",
+      "place": {
+        "country": "United Kingdom",
+        "region": "Europe",
+        "lat": 55.8642,
+        "lon": -4.2518
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Manchester",
+      "section": "fiction",
+      "title": "The Manchester Man",
+      "author": "Isabella Banks",
+      "year": 1876,
+      "note": "A nineteenth-century novel tracing a boy's rise through Manchester society.",
+      "place": {
+        "country": "United Kingdom",
+        "region": "Europe",
+        "lat": 53.4808,
+        "lon": -2.2426
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Manchester",
+      "section": "nonfiction",
+      "title": "The Condition of the Working Class in England",
+      "author": "Friedrich Engels",
+      "year": 1845,
+      "note": "Engels's landmark account of industrial workers, grounded in Manchester.",
+      "place": {
+        "country": "United Kingdom",
+        "region": "Europe",
+        "lat": 53.4808,
+        "lon": -2.2426
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Kyiv",
+      "section": "fiction",
+      "title": "The White Guard",
+      "author": "Mikhail Bulgakov",
+      "year": 1925,
+      "note": "A family faces the turmoil of the Ukrainian capital in 1918.",
+      "place": {
+        "country": "Ukraine",
+        "region": "Europe",
+        "lat": 50.4501,
+        "lon": 30.5234
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Kyiv",
+      "section": "fiction",
+      "title": "Death and the Penguin",
+      "author": "Andrey Kurkov",
+      "year": 1996,
+      "note": "A lonely writer and his penguin navigate the oddities of post-Soviet Kyiv.",
+      "place": {
+        "country": "Ukraine",
+        "region": "Europe",
+        "lat": 50.4501,
+        "lon": 30.5234
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Kyiv",
+      "section": "nonfiction",
+      "title": "The Gates of Europe",
+      "author": "Serhii Plokhy",
+      "year": 2015,
+      "note": "A history of Ukraine that places Kyiv at the heart of the country's story.",
+      "place": {
+        "country": "Ukraine",
+        "region": "Europe",
+        "lat": 50.4501,
+        "lon": 30.5234
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Accra",
+      "section": "fiction",
+      "title": "His Only Wife",
+      "author": "Peace Adzo Medie",
+      "year": 2020,
+      "note": "A young seamstress moves from a small Ghanaian town to affluent Accra.",
+      "place": {
+        "country": "Ghana",
+        "region": "Africa",
+        "lat": 5.6037,
+        "lon": -0.187
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Accra",
+      "section": "fiction",
+      "title": "Changes: A Love Story",
+      "author": "Ama Ata Aidoo",
+      "year": 1991,
+      "note": "A modern love story among women navigating work and marriage in Accra.",
+      "place": {
+        "country": "Ghana",
+        "region": "Africa",
+        "lat": 5.6037,
+        "lon": -0.187
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Accra",
+      "section": "fiction",
+      "title": "Accra Noir",
+      "author": "Nana-Ama Danquah (editor)",
+      "year": 2020,
+      "note": "Crime stories rooted in distinct neighbourhoods of Ghana's capital.",
+      "place": {
+        "country": "Ghana",
+        "region": "Africa",
+        "lat": 5.6037,
+        "lon": -0.187
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Addis Ababa",
+      "section": "fiction",
+      "title": "Beneath the Lion's Gaze",
+      "author": "Maaza Mengiste",
+      "year": 2010,
+      "note": "A family in Addis Ababa lives through the 1974 revolution and the Derg's rise.",
+      "place": {
+        "country": "Ethiopia",
+        "region": "Africa",
+        "lat": 8.9806,
+        "lon": 38.7578
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Addis Ababa",
+      "section": "fiction",
+      "title": "Addis Ababa Noir",
+      "author": "Maaza Mengiste (editor)",
+      "year": 2020,
+      "note": "Fourteen stories explore the darker corners and histories of Ethiopia's capital.",
+      "place": {
+        "country": "Ethiopia",
+        "region": "Africa",
+        "lat": 8.9806,
+        "lon": 38.7578
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Addis Ababa",
+      "section": "nonfiction",
+      "title": "The Emperor",
+      "author": "Ryszard Kapuściński",
+      "year": 1978,
+      "note": "A reported portrait of Haile Selassie's court and the world around Addis Ababa.",
+      "place": {
+        "country": "Ethiopia",
+        "region": "Africa",
+        "lat": 8.9806,
+        "lon": 38.7578
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Marrakech",
+      "section": "fiction",
+      "title": "Marrakech Noir",
+      "author": "Yassin Adnan (editor)",
+      "year": 2018,
+      "note": "Crime stories set in different neighbourhoods of Marrakech.",
+      "place": {
+        "country": "Morocco",
+        "region": "Africa",
+        "lat": 31.6295,
+        "lon": -7.9811
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Marrakech",
+      "section": "nonfiction",
+      "title": "The Voices of Marrakesh",
+      "author": "Elias Canetti",
+      "year": 1968,
+      "note": "A writer's encounters with the people and streets of Marrakesh.",
+      "place": {
+        "country": "Morocco",
+        "region": "Africa",
+        "lat": 31.6295,
+        "lon": -7.9811
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Marrakech",
+      "section": "nonfiction",
+      "title": "The Last Storytellers",
+      "author": "Richard Hamilton",
+      "year": 2011,
+      "note": "A portrait of Morocco's oral storytelling traditions, centred on Marrakesh.",
+      "place": {
+        "country": "Morocco",
+        "region": "Africa",
+        "lat": 31.6295,
+        "lon": -7.9811
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Algiers",
+      "section": "fiction",
+      "title": "The Stranger",
+      "author": "Albert Camus",
+      "year": 1942,
+      "note": "Meursault's life and the killing that changes it unfold in colonial Algiers.",
+      "place": {
+        "country": "Algeria",
+        "region": "Africa",
+        "lat": 36.7538,
+        "lon": 3.0588
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Algiers",
+      "section": "fiction",
+      "title": "Our Riches",
+      "author": "Kaouther Adimi",
+      "year": 2017,
+      "note": "A young woman discovers the history of a celebrated Algiers bookshop.",
+      "place": {
+        "country": "Algeria",
+        "region": "Africa",
+        "lat": 36.7538,
+        "lon": 3.0588
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Algiers",
+      "section": "fiction",
+      "title": "Where I Left My Soul",
+      "author": "Jérôme Ferrari",
+      "year": 2010,
+      "note": "A French officer confronts torture during the Battle of Algiers.",
+      "place": {
+        "country": "Algeria",
+        "region": "Africa",
+        "lat": 36.7538,
+        "lon": 3.0588
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Oran",
+      "section": "fiction",
+      "title": "The Plague",
+      "author": "Albert Camus",
+      "year": 1947,
+      "note": "An epidemic traps the residents of Oran in a moral and existential crisis.",
+      "place": {
+        "country": "Algeria",
+        "region": "Africa",
+        "lat": 35.6971,
+        "lon": -0.6308
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Oran",
+      "section": "fiction",
+      "title": "The Meursault Investigation",
+      "author": "Kamel Daoud",
+      "year": 2013,
+      "note": "The brother of the man killed in The Stranger tells his side of the story from Oran.",
+      "place": {
+        "country": "Algeria",
+        "region": "Africa",
+        "lat": 35.6971,
+        "lon": -0.6308
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Dakar",
+      "section": "fiction",
+      "title": "So Long a Letter",
+      "author": "Mariama Bâ",
+      "year": 1979,
+      "note": "A teacher in Dakar writes to a friend about marriage, grief and women's lives.",
+      "place": {
+        "country": "Senegal",
+        "region": "Africa",
+        "lat": 14.7167,
+        "lon": -17.4677
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Dakar",
+      "section": "fiction",
+      "title": "The Beggars' Strike",
+      "author": "Aminata Sow Fall",
+      "year": 1979,
+      "note": "A satirical novel about the people a city depends on but tries to hide.",
+      "place": {
+        "country": "Senegal",
+        "region": "Africa",
+        "lat": 14.7167,
+        "lon": -17.4677
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Dhaka",
+      "section": "fiction",
+      "title": "A Golden Age",
+      "author": "Tahmima Anam",
+      "year": 2007,
+      "note": "A family in East Pakistan is swept into the 1971 struggle for independence.",
+      "place": {
+        "country": "Bangladesh",
+        "region": "Asia",
+        "lat": 23.8103,
+        "lon": 90.4125
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Dhaka",
+      "section": "fiction",
+      "title": "The Good Muslim",
+      "author": "Tahmima Anam",
+      "year": 2011,
+      "note": "A brother and sister confront the long aftermath of Bangladesh's liberation war.",
+      "place": {
+        "country": "Bangladesh",
+        "region": "Asia",
+        "lat": 23.8103,
+        "lon": 90.4125
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Karachi",
+      "section": "fiction",
+      "title": "Karachi, You're Killing Me!",
+      "author": "Saba Imtiaz",
+      "year": 2014,
+      "note": "A journalist's funny, chaotic search for love and work in Karachi.",
+      "place": {
+        "country": "Pakistan",
+        "region": "Asia",
+        "lat": 24.8607,
+        "lon": 67.0011
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Karachi",
+      "section": "fiction",
+      "title": "The Karachi Deception",
+      "author": "Shatrujeet Nath",
+      "year": 2015,
+      "note": "A political thriller built around a conspiracy in Pakistan's largest city.",
+      "place": {
+        "country": "Pakistan",
+        "region": "Asia",
+        "lat": 24.8607,
+        "lon": 67.0011
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Karachi",
+      "section": "nonfiction",
+      "title": "City of Sin: Karachi",
+      "author": "Laurent Gayer",
+      "year": 2014,
+      "note": "An account of Karachi's politics, violence and everyday urban life.",
+      "place": {
+        "country": "Pakistan",
+        "region": "Asia",
+        "lat": 24.8607,
+        "lon": 67.0011
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Kathmandu",
+      "section": "fiction",
+      "title": "Arresting God in Kathmandu",
+      "author": "Samrat Upadhyay",
+      "year": 2001,
+      "note": "Stories of desire, family and social change in Nepal's capital.",
+      "place": {
+        "country": "Nepal",
+        "region": "Asia",
+        "lat": 27.7172,
+        "lon": 85.324
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Kathmandu",
+      "section": "fiction",
+      "title": "The Guru of Love",
+      "author": "Samrat Upadhyay",
+      "year": 2003,
+      "note": "A teacher's private life unravels in the crowded, intimate world of Kathmandu.",
+      "place": {
+        "country": "Nepal",
+        "region": "Asia",
+        "lat": 27.7172,
+        "lon": 85.324
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Kathmandu",
+      "section": "nonfiction",
+      "title": "Forget Kathmandu",
+      "author": "Manjushree Thapa",
+      "year": 2005,
+      "note": "A personal and political account of Nepal's monarchy and democratic struggle.",
+      "place": {
+        "country": "Nepal",
+        "region": "Asia",
+        "lat": 27.7172,
+        "lon": 85.324
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Colombo",
+      "section": "fiction",
+      "title": "The Seven Moons of Maali Almeida",
+      "author": "Shehan Karunatilaka",
+      "year": 2022,
+      "note": "A war photographer wakes up dead in Colombo in 1990.",
+      "place": {
+        "country": "Sri Lanka",
+        "region": "Asia",
+        "lat": 6.9271,
+        "lon": 79.8612
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Colombo",
+      "section": "fiction",
+      "title": "Chinaman: The Legend of Pradeep Mathew",
+      "author": "Shehan Karunatilaka",
+      "year": 2010,
+      "note": "A journalist's search for a lost cricketer runs through Sri Lankan cricket culture.",
+      "place": {
+        "country": "Sri Lanka",
+        "region": "Asia",
+        "lat": 6.9271,
+        "lon": 79.8612
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Colombo",
+      "section": "fiction",
+      "title": "Cinnamon Gardens",
+      "author": "Shyam Selvadurai",
+      "year": 1998,
+      "note": "Two lives intersect in Colombo's Cinnamon Gardens neighbourhood in the 1920s.",
+      "place": {
+        "country": "Sri Lanka",
+        "region": "Asia",
+        "lat": 6.9271,
+        "lon": 79.8612
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Yangon",
+      "section": "fiction",
+      "title": "Smile as They Bow",
+      "author": "Nu Nu Yi",
+      "year": 2007,
+      "note": "A trans performer and his community navigate life in Yangon.",
+      "place": {
+        "country": "Myanmar",
+        "region": "Asia",
+        "lat": 16.8409,
+        "lon": 96.1735
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Yangon",
+      "section": "fiction",
+      "title": "The Lizard Cage",
+      "author": "Karen Connelly",
+      "year": 2005,
+      "note": "A monk imprisoned in Yangon's notorious Insein Prison forms an unexpected bond.",
+      "place": {
+        "country": "Myanmar",
+        "region": "Asia",
+        "lat": 16.8409,
+        "lon": 96.1735
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Osaka",
+      "section": "fiction",
+      "title": "The Makioka Sisters",
+      "author": "Jun'ichirō Tanizaki",
+      "year": 1948,
+      "note": "Four sisters from an old Osaka family face a changing Japan.",
+      "place": {
+        "country": "Japan",
+        "region": "Asia",
+        "lat": 34.6937,
+        "lon": 135.5023
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Osaka",
+      "section": "fiction",
+      "title": "The Key",
+      "author": "Jun'ichirō Tanizaki",
+      "year": 1956,
+      "note": "A married couple in Osaka record their private desires in duelling diaries.",
+      "place": {
+        "country": "Japan",
+        "region": "Asia",
+        "lat": 34.6937,
+        "lon": 135.5023
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Bogotá",
+      "section": "fiction",
+      "title": "The Sound of Things Falling",
+      "author": "Juan Gabriel Vásquez",
+      "year": 2011,
+      "note": "A man's life in Bogotá is reshaped by the violence of Colombia's drug wars.",
+      "place": {
+        "country": "Colombia",
+        "region": "Latin America",
+        "lat": 4.711,
+        "lon": -74.0721
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Bogotá",
+      "section": "fiction",
+      "title": "Delirium",
+      "author": "Laura Restrepo",
+      "year": 2004,
+      "note": "A family in Bogotá is caught in the pressures and violence of 1980s Colombia.",
+      "place": {
+        "country": "Colombia",
+        "region": "Latin America",
+        "lat": 4.711,
+        "lon": -74.0721
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Bogotá",
+      "section": "fiction",
+      "title": "Reputations",
+      "author": "Juan Gabriel Vásquez",
+      "year": 2013,
+      "note": "A celebrated Bogotá cartoonist faces the past after a public encounter.",
+      "place": {
+        "country": "Colombia",
+        "region": "Latin America",
+        "lat": 4.711,
+        "lon": -74.0721
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Bogotá",
+      "section": "fiction",
+      "title": "Fruit of the Drunken Tree",
+      "author": "Ingrid Rojas Contreras",
+      "year": 2018,
+      "note": "Two girls grow up in Bogotá during the Escobar years.",
+      "place": {
+        "country": "Colombia",
+        "region": "Latin America",
+        "lat": 4.711,
+        "lon": -74.0721
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Medellín",
+      "section": "fiction",
+      "title": "Our Lady of the Assassins",
+      "author": "Fernando Vallejo",
+      "year": 1994,
+      "note": "A narrator and a teenage hitman move through the streets of Medellín.",
+      "place": {
+        "country": "Colombia",
+        "region": "Latin America",
+        "lat": 6.2442,
+        "lon": -75.5812
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Medellín",
+      "section": "nonfiction",
+      "title": "Oblivion: A Memoir",
+      "author": "Héctor Abad",
+      "year": 2006,
+      "note": "A son's portrait of his father and the violence that shaped Medellín.",
+      "place": {
+        "country": "Colombia",
+        "region": "Latin America",
+        "lat": 6.2442,
+        "lon": -75.5812
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Montevideo",
+      "section": "fiction",
+      "title": "The Truce",
+      "author": "Mario Benedetti",
+      "year": 1960,
+      "note": "A widower's diary follows his office life and unexpected love in Montevideo.",
+      "place": {
+        "country": "Uruguay",
+        "region": "Latin America",
+        "lat": -34.9011,
+        "lon": -56.1645
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Montevideo",
+      "section": "fiction",
+      "title": "The Invisible Mountain",
+      "author": "Carolina De Robertis",
+      "year": 2009,
+      "note": "Three generations of women navigate a century of political change in Uruguay, beginning in Montevideo.",
+      "place": {
+        "country": "Uruguay",
+        "region": "Latin America",
+        "lat": -34.9011,
+        "lon": -56.1645
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Portland",
+      "section": "fiction",
+      "title": "The Lathe of Heaven",
+      "author": "Ursula K. Le Guin",
+      "year": 1971,
+      "note": "A Portland man's dreams begin to alter the world around him.",
+      "place": {
+        "country": "United States",
+        "region": "North America",
+        "lat": 45.5152,
+        "lon": -122.6784
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Portland",
+      "section": "fiction",
+      "title": "Tilt",
+      "author": "Emma Pattee",
+      "year": 2023,
+      "note": "A pregnant woman crosses Portland during the 2011 earthquake.",
+      "place": {
+        "country": "United States",
+        "region": "North America",
+        "lat": 45.5152,
+        "lon": -122.6784
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Portland",
+      "section": "nonfiction",
+      "title": "Fugitives and Refugees",
+      "author": "Chuck Palahniuk",
+      "year": 2003,
+      "note": "A personal, offbeat guide to Portland's history and hidden corners.",
+      "place": {
+        "country": "United States",
+        "region": "North America",
+        "lat": 45.5152,
+        "lon": -122.6784
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Pittsburgh",
+      "section": "fiction",
+      "title": "Out of This Furnace",
+      "author": "Thomas Bell",
+      "year": 1941,
+      "note": "Three generations of immigrant steelworkers build lives around Pittsburgh's mills.",
+      "place": {
+        "country": "United States",
+        "region": "North America",
+        "lat": 40.4406,
+        "lon": -79.9959
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Pittsburgh",
+      "section": "fiction",
+      "title": "The Perks of Being a Wallflower",
+      "author": "Stephen Chbosky",
+      "year": 1999,
+      "note": "A teenager navigates high school and friendship in the Pittsburgh suburbs.",
+      "place": {
+        "country": "United States",
+        "region": "North America",
+        "lat": 40.4406,
+        "lon": -79.9959
+      },
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "London",
+      "section": "fiction",
+      "title": "The Lonely Londoners",
+      "author": "Sam Selvon",
+      "year": 1956,
+      "note": "Caribbean migrants make lives for themselves in postwar London.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "London",
+      "section": "fiction",
+      "title": "The Secret Agent",
+      "author": "Joseph Conrad",
+      "year": 1907,
+      "note": "An informer is drawn into espionage and anarchist intrigue in London.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "London",
+      "section": "fiction",
+      "title": "NW",
+      "author": "Zadie Smith",
+      "year": 2012,
+      "note": "Four people negotiate class, friendship and identity in northwest London.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Paris",
+      "section": "fiction",
+      "title": "The Elegance of the Hedgehog",
+      "author": "Muriel Barbery",
+      "year": 2006,
+      "note": "Two unlikely minds connect inside an elegant Paris apartment building.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Paris",
+      "section": "fiction",
+      "title": "The Little Paris Bookshop",
+      "author": "Nina George",
+      "year": 2013,
+      "note": "A bookseller's floating literary apothecary begins a journey from Paris.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Dublin",
+      "section": "fiction",
+      "title": "A Portrait of the Artist as a Young Man",
+      "author": "James Joyce",
+      "year": 1916,
+      "note": "Stephen Dedalus grows up in Dublin and struggles towards an artistic life.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Dublin",
+      "section": "fiction",
+      "title": "At Swim-Two-Birds",
+      "author": "Flann O'Brien",
+      "year": 1939,
+      "note": "A playful, layered novel from a student in Dublin.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Edinburgh",
+      "section": "fiction",
+      "title": "The Private Memoirs and Confessions of a Justified Sinner",
+      "author": "James Hogg",
+      "year": 1824,
+      "note": "A Gothic tale of religious extremism and doubles in and around Edinburgh.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Edinburgh",
+      "section": "fiction",
+      "title": "The Fanatic",
+      "author": "James Robertson",
+      "year": 2000,
+      "note": "A contemporary Edinburgh story haunted by the city's Covenanter past.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Amsterdam",
+      "section": "fiction",
+      "title": "The Dinner",
+      "author": "Herman Koch",
+      "year": 2009,
+      "note": "Two couples meet at an upscale Amsterdam restaurant to discuss a family crisis.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Amsterdam",
+      "section": "fiction",
+      "title": "The Assault",
+      "author": "Harry Mulisch",
+      "year": 1982,
+      "note": "A man's life is shaped by a wartime event in Amsterdam.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Berlin",
+      "section": "fiction",
+      "title": "The Wall Jumper",
+      "author": "Peter Schneider",
+      "year": 1982,
+      "note": "Stories of divided Berlin and the people who cross its borders.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Vienna",
+      "section": "fiction",
+      "title": "The Man Without Qualities",
+      "author": "Robert Musil",
+      "year": 1930,
+      "note": "A sprawling portrait of Viennese society on the eve of the First World War.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Prague",
+      "section": "fiction",
+      "title": "The Golem",
+      "author": "Gustav Meyrink",
+      "year": 1915,
+      "note": "A mysterious figure and a maze of legends haunt the Jewish quarter of Prague.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Venice",
+      "section": "fiction",
+      "title": "The Aspern Papers",
+      "author": "Henry James",
+      "year": 1888,
+      "note": "An American scholar pursues a poet's letters in a decaying Venetian palazzo.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Lisbon",
+      "section": "fiction",
+      "title": "Night Train to Lisbon",
+      "author": "Pascal Mercier",
+      "year": 2004,
+      "note": "A teacher abandons his routine after finding a book by a Lisbon doctor.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "St Petersburg",
+      "section": "fiction",
+      "title": "Notes from Underground",
+      "author": "Fyodor Dostoevsky",
+      "year": 1864,
+      "note": "An alienated narrator turns his bitterness against the society of Petersburg.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "St Petersburg",
+      "section": "fiction",
+      "title": "The Double",
+      "author": "Fyodor Dostoevsky",
+      "year": 1846,
+      "note": "A government clerk's doppelgänger appears in the streets of St Petersburg.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Moscow",
+      "section": "fiction",
+      "title": "Anna Karenina",
+      "author": "Leo Tolstoy",
+      "year": 1878,
+      "note": "Moscow society is one of the central worlds in Tolstoy's novel of love and obligation.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Nairobi",
+      "section": "fiction",
+      "title": "Nairobi Heat",
+      "author": "Mukoma wa Ngũgĩ",
+      "year": 2009,
+      "note": "A Washington detective follows a murder trail into Nairobi.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Nairobi",
+      "section": "fiction",
+      "title": "Nairobi Noir",
+      "author": "Peter Kimani (editor)",
+      "year": 2020,
+      "note": "Writers explore the city's contradictions through crime and noir stories.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Tokyo",
+      "section": "fiction",
+      "title": "After Dark",
+      "author": "Haruki Murakami",
+      "year": 2004,
+      "note": "A single night in Tokyo unfolds through a series of linked encounters.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Tokyo",
+      "section": "fiction",
+      "title": "The Devotion of Suspect X",
+      "author": "Keigo Higashino",
+      "year": 2005,
+      "note": "A Tokyo mathematician and a physicist become entangled in a murder investigation.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Hong Kong",
+      "section": "fiction",
+      "title": "The Piano Teacher",
+      "author": "Janice Y. K. Lee",
+      "year": 2009,
+      "note": "Two lives intersect in colonial Hong Kong before and after the war.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Hong Kong",
+      "section": "fiction",
+      "title": "The Borrowed",
+      "author": "Chan Ho-kei",
+      "year": 2014,
+      "note": "A detective's cases trace Hong Kong's transformation across decades.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Manila",
+      "section": "fiction",
+      "title": "Ilustrado",
+      "author": "Miguel Syjuco",
+      "year": 2008,
+      "note": "A writer's search for a dead Filipino novelist leads through Manila and New York.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "New York",
+      "section": "fiction",
+      "title": "A Tree Grows in Brooklyn",
+      "author": "Betty Smith",
+      "year": 1943,
+      "note": "A girl grows up in a poor Williamsburg family in early-twentieth-century Brooklyn.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "New York",
+      "section": "fiction",
+      "title": "The New York Trilogy",
+      "author": "Paul Auster",
+      "year": 1985,
+      "note": "Three linked detective stories turn New York into a maze of identity.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Los Angeles",
+      "section": "fiction",
+      "title": "Play It as It Lays",
+      "author": "Joan Didion",
+      "year": 1970,
+      "note": "A woman's dislocated life moves through the freeways and film world of Los Angeles.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Los Angeles",
+      "section": "fiction",
+      "title": "Inherent Vice",
+      "author": "Thomas Pynchon",
+      "year": 2009,
+      "note": "A private investigator wanders through 1970s Los Angeles.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Mexico City",
+      "section": "fiction",
+      "title": "Amulet",
+      "author": "Roberto Bolaño",
+      "year": 1999,
+      "note": "A woman recalls the poets and political upheaval of 1968 Mexico City.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Havana",
+      "section": "fiction",
+      "title": "Havana Red",
+      "author": "Leonardo Padura",
+      "year": 1997,
+      "note": "Detective Mario Conde investigates a murder in Havana.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Rio de Janeiro",
+      "section": "fiction",
+      "title": "The Posthumous Memoirs of Brás Cubas",
+      "author": "Machado de Assis",
+      "year": 1881,
+      "note": "A dead narrator looks back on the society of nineteenth-century Rio.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Buenos Aires",
+      "section": "fiction",
+      "title": "The Buenos Aires Affair",
+      "author": "Manuel Puig",
+      "year": 1973,
+      "note": "A psychological mystery moves through the art world and suburbs of Buenos Aires.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Buenos Aires",
+      "section": "fiction",
+      "title": "The Tango Singer",
+      "author": "Tomás Eloy Martínez",
+      "year": 2004,
+      "note": "A young American follows the trail of a mysterious tango singer through Buenos Aires.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Boston",
+      "section": "fiction",
+      "title": "The Friends of Eddie Coyle",
+      "author": "George V. Higgins",
+      "year": 1970,
+      "note": "A small-time criminal navigates Boston's underworld.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Seattle",
+      "section": "fiction",
+      "title": "Hotel on the Corner of Bitter and Sweet",
+      "author": "Jamie Ford",
+      "year": 2009,
+      "note": "A Chinese-American boy's friendship unfolds in wartime Seattle.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Toronto",
+      "section": "fiction",
+      "title": "The Edible Woman",
+      "author": "Margaret Atwood",
+      "year": 1969,
+      "note": "A young woman negotiates work, identity and consumer culture in Toronto.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Montreal",
+      "section": "fiction",
+      "title": "Bonheur d'occasion (The Tin Flute)",
+      "author": "Gabrielle Roy",
+      "year": 1945,
+      "note": "A working-class family struggles through wartime life in Montreal's Saint-Henri district.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Kingston",
+      "section": "fiction",
+      "title": "The Harder They Come",
+      "author": "Michael Thelwell",
+      "year": 1980,
+      "note": "A young man moves from rural Jamaica into Kingston's music and politics.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Port of Spain",
+      "section": "fiction",
+      "title": "A House for Mr Biswas",
+      "author": "V. S. Naipaul",
+      "year": 1961,
+      "note": "A Trinidadian man's search for a home takes him through Port of Spain.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Port of Spain",
+      "section": "fiction",
+      "title": "The Dragon Can't Dance",
+      "author": "Earl Lovelace",
+      "year": 1979,
+      "note": "Residents of a Port of Spain yard prepare for Carnival amid social change.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Beirut",
+      "section": "fiction",
+      "title": "The Hakawati",
+      "author": "Rabih Alameddine",
+      "year": 2008,
+      "note": "A family gathering in Beirut opens into a cascade of stories.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    },
+    {
+      "city": "Lahore",
+      "section": "fiction",
+      "title": "The Reluctant Fundamentalist",
+      "author": "Mohsin Hamid",
+      "year": 2007,
+      "note": "A Lahore professor recounts his past to an American visitor.",
+      "added": "2026-12-19",
+      "source": "curated expansion",
+      "evidence": "editorial review"
+    }
+  ]
 }
