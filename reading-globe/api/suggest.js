@@ -101,7 +101,7 @@ async function getFile(path) {
 const REVIEW_PATH = 'reading-globe/review-queue.json';
 
 // Save unverified reader suggestions without requiring GitHub Issues permission.
-// This file is a private-to-the-project editorial queue in the repository, not loaded by the globe.
+// This file is an editorial queue in the repository; the public globe does not load it.
 async function appendReviewQueue(entry) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const current = await getFile(REVIEW_PATH);
@@ -126,7 +126,7 @@ async function appendReviewQueue(entry) {
       method: 'PUT',
       body: JSON.stringify({
         message: `Queue book for review: ${entry.title} (${entry.city})`,
-        content: Buffer.from(JSON.stringify(queue, null, 2) + '\\n').toString('base64'),
+        content: Buffer.from(JSON.stringify(queue, null, 2) + '\n').toString('base64'),
         branch: BRANCH,
         ...(current.sha ? { sha: current.sha } : {}),
       }),
@@ -372,16 +372,11 @@ module.exports = async function handler(req, res) {
   } catch (err) {
     console.error('Reading Globe suggestion error:', err);
     const detail = String(err?.message || '');
-    if (/GitHub \/issues → 403|GitHub \/issues → 404/.test(detail)) {
+    if (/GitHub reading-globe\/review-queue\.json → (403|404)/.test(detail) ||
+        /GitHub \/contents\/reading-globe\/review-queue\.json → (403|404)/.test(detail)) {
       return res.status(502).json({
         status: 'error',
-        message: 'We found the book, but could not create its review request. Check that the Vercel GITHUB_TOKEN has Issues: Read and write permission, then redeploy.',
-      });
-    }
-    if (/GitHub \/issues → 422/.test(detail)) {
-      return res.status(502).json({
-        status: 'error',
-        message: 'We found the book, but GitHub rejected the review request. Please try again; the review queue configuration needs attention.',
+        message: 'We found the book, but could not save it for review. Check that the Vercel GITHUB_TOKEN has Contents: Read and write permission for this repository, then redeploy.',
       });
     }
     return res.status(502).json({ status: 'error', message: 'Something went wrong while saving the review request. Please try again in a minute.' });
