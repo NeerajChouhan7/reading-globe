@@ -230,6 +230,7 @@ module.exports = async function handler(req, res) {
   if (b.website) return res.status(200).json({ status: 'added', message: 'Thanks!' }); // honeypot: bots fill hidden fields
 
   let city = clean(b.city, 80);
+  const sourceCity = clean(b.sourceCity, 80);
   const geoId = b.geoId ? String(b.geoId).slice(0, 12) : '';
   const title = clean(b.title, 160);
   const author = clean(b.author, 120);
@@ -271,6 +272,9 @@ module.exports = async function handler(req, res) {
     if (!place && !newPlace && added[city]) place = { name: city, books: [] };
     if (!place && !newPlace) return res.status(400).json({ status: 'rejected', message: 'Please pick a city or town from the suggestions as you type.' });
     if (!place) place = { name: city, books: [] };
+    if (sourceCity && norm(sourceCity) === norm(city)) {
+      return res.status(400).json({ status: 'rejected', message: 'Choose a different city from the book’s current shelf.' });
+    }
 
     // Look the book up in catalogues with supported programmatic access.
     const book = (await lookupOpenLibrary(title, author)) || (await lookupGoogleBooks(title, author));
@@ -301,6 +305,7 @@ module.exports = async function handler(req, res) {
       // Queue it for editorial review without requiring GitHub Issues permission.
       const reviewEntry = {
         city, section, title, author, year: null,
+        ...(sourceCity ? { alsoInFrom: sourceCity } : {}),
         note: note || 'A reader’s pick for ' + city + '.',
         added: new Date().toISOString().slice(0, 10),
         source: 'goodreads-manual',
@@ -331,6 +336,7 @@ module.exports = async function handler(req, res) {
 
     const entry = {
       city, section,
+      ...(sourceCity ? { alsoInFrom: sourceCity } : {}),
       title: book.title, author: book.author, year: book.year,
       note: note || `A reader's pick for ${city}.`,
       added: new Date().toISOString().slice(0, 10),
@@ -365,7 +371,13 @@ module.exports = async function handler(req, res) {
           ...(cur.sha ? { sha: cur.sha } : {}),
         }),
       });
-      if (put.ok) return res.status(200).json({ status: 'added', message: `Verified and added: “${entry.title}” by ${entry.author}. ` + (newPlace ? `${city} is new to the globe, so it'll appear as a new dot in about a minute.` : `It'll be live on the ${city} shelf in about a minute.`), book: entry });
+      if (put.ok) return res.status(200).json({
+        status: 'added',
+        message: sourceCity
+          ? 'Verified and added “' + entry.title + '” to the ' + city + ' shelf as well. It remains on ' + sourceCity + '.'
+          : 'Verified and added: “' + entry.title + '” by ' + entry.author + '. ' + (newPlace ? city + ' is new to the globe, so it will appear as a new dot in about a minute.' : 'It will be live on the ' + city + ' shelf in about a minute.'),
+        book: entry
+      });
       if (put.status !== 409) throw new Error('Commit failed: ' + put.status);
     }
     throw new Error('Commit kept conflicting');
