@@ -79,6 +79,9 @@ button,input{font:inherit;color:inherit}
 .tog[aria-checked=true] .knob{background:#1fc79a}
 .tog[aria-checked=true] .knob::after{transform:translateX(14px)}
 .setin{border:0;background:none;padding:0;margin:2px 0 0;color:#14a37e;font-size:13px;font-weight:600;cursor:pointer;min-height:24px}
+.also{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);color:var(--coral);border-radius:15px;padding:4px 10px;margin:6px 0 0;font-size:12px;font-weight:600;cursor:pointer;min-height:28px}
+.also:hover{border-color:var(--coral);background:light-dark(#fff4f0,#2b2024)}
+
 .born{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .born span{font-size:13px;color:var(--mute);margin-inline-end:4px}
 .born b{font-weight:600;font-size:14px;background:light-dark(#e3f7f0,#15362d);color:light-dark(#0c6b52,#7fe3c4);padding:3px 10px;border-radius:12px}
@@ -999,7 +1002,7 @@ let sel=null;
 function home(){
   const D=data(),regions=[...new Set(D.map(c=>c.r))];
   body.innerHTML=(mode==='set'?`<h2 style="font-size:clamp(30px,4vw,40px)">Every city has a shelf</h2>
-  <p style="margin-top:12px">Tap a glowing dot to fly in. Each city lists novels set on its streets first, then non-fiction about the place.</p>
+  <p style="margin-top:12px">Tap a glowing dot to fly in. Books can belong to more than one city: use “It’s also here…” to suggest another place for a story.</p>
   <div class="stats"><div><b>${C.length}</b><span>cities</span></div><div><b>${nBooks}</b><span>books</span></div><div><b>${C.reduce((a,c)=>a+c.f.length,0)}</b><span>novels &amp; stories</span></div></div>`:`<h2 style="font-size:clamp(30px,4vw,40px)">Where the writers were born</h2>
   <p style="margin-top:12px">Author mode maps each writer to the city, town or village where they were born. Tap a green dot to see who was born there and their books, and where those books are set.</p>
   <div class="stats"><div><b>${B.length}</b><span>birthplaces</span></div><div><b>${B.reduce((a,c)=>a+c.au.length,0)}</b><span>writers</span></div><div><b>${B.filter(b=>!byName[b.n]).length}</b><span>towns &amp; villages new to the map</span></div></div>`)+`
@@ -1008,19 +1011,29 @@ function home(){
   ${regions.map(r=>`<div class="region">${esc(r)}</div><div class="chips">${D.filter(c=>c.r===r).map(c=>`<button data-c="${c.id}">${esc(c.n)}<em>${c.t}</em></button>`).join('')}</div>`).join('')}`;
   document.getElementById('rnd').onclick=()=>{const p=data().filter(c=>c!==sel);go(p[Math.floor(Math.random()*p.length)].id)};
 }
-const bookHTML=(b,born)=>`<div class="book"><div class="spine" style="background:${spine(b[0])}"></div><div><h4>${esc(b[0])}</h4>${born?`<button class="setin" data-c="${b.set.id}">${b.set.id===born.setId?'Set here too':'Story takes place in '+esc(b.set.n)} →</button>`:''}<div class="by">${esc(b[1])} · ${b[2]}${b[4]?` <span class="lang">${esc(b[4])}</span>`:''}</div><p>${esc(b[3])}</p><a href="https://www.amazon.in/s?k=${encodeURIComponent(b[0]+' '+b[1])}&tag=neervj-21" target="_blank" rel="sponsored noopener">Buy on Amazon ↗</a></div></div>`;
+const bookHTML=(b,born,alsoCity)=>`<div class="book"><div class="spine" style="background:${spine(b[0])}"></div><div><h4>${esc(b[0])}</h4>${born?`<button class="setin" data-c="${b.set.id}">${b.set.id===born.setId?'Set here too':'Story takes place in '+esc(b.set.n)} →</button>`:''}${alsoCity?`<button class="also" type="button" data-also-here data-title="${esc(b[0])}" data-author="${esc(b[1])}" data-section="${alsoCity.f.includes(b)?'fiction':'nonfiction'}" aria-label="Suggest ${esc(b[0])} for another city">It's also here…</button>`:''}<div class="by">${esc(b[1])} · ${b[2]}${b[4]? ` <span class="lang">${esc(b[4])}</span>` : ''}</div><p>${esc(b[3])}</p><a href="https://www.amazon.in/s?k=${encodeURIComponent(b[0]+' '+b[1])}&tag=neervj-21" target="_blank" rel="sponsored noopener">Buy on Amazon ↗</a></div></div>`;
 function cityView(c){
   body.innerHTML=`<button class="back" id="bk">← All ${c.kind==='born'?'birthplaces':'cities'}</button>
   <div class="city"><h2>${esc(c.n)}</h2><p class="ctry">${esc(c.c)} · ${Math.abs(c.lat).toFixed(2)}°${c.lat>=0?'N':'S'}, ${Math.abs(c.lon).toFixed(2)}°${c.lon>=0?'E':'W'}</p></div>
   ${c.kind==='born'?`<p class="note" style="margin-top:14px">Books by writers who were born in ${esc(c.n)}. The stories themselves can be set anywhere; each book says where.</p><p class="born"><span>Born here</span>${c.au.map(a=>`<b>${esc(a)}</b>`).join('')}</p>`:''}
   <div class="jump"><a href="#" data-j="fic"><b>${c.f.length}</b>Fiction</a><a href="#" data-j="nf"><b>${c.nf.length}</b>Non-fiction</a></div>
-  <section class="sec" id="sfic"><h3>Fiction <span>${c.f.length} ${c.f.length===1?'book':'books'}</span></h3>${c.f.length?c.f.map(b=>bookHTML(b,c.kind==='born'&&{setId:byName[c.n]?.id})).join(''):(c.kind==='born'?'<div class="none">No novels by these writers on our shelf yet.</div>':'<div class="none">No novels set here on our shelf yet.</div>')}</section>
-  <section class="sec" id="snf"><h3>Non-fiction <span>${c.nf.length} ${c.nf.length===1?'book':'books'}</span></h3>${c.nf.length?c.nf.map(b=>bookHTML(b,c.kind==='born'&&{setId:byName[c.n]?.id})).join(''):(c.kind==='born'?'<div class="none">No non-fiction by these writers on our shelf yet.</div>':'<div class="none">No non-fiction for this city on our shelf yet.</div>')}</section>
+  <section class="sec" id="sfic"><h3>Fiction <span>${c.f.length} ${c.f.length===1?'book':'books'}</span></h3>${c.f.length?c.f.map(b=>bookHTML(b,c.kind==='born'&&{setId:byName[c.n]?.id},c.kind==='set'?c:null)).join(''):(c.kind==='born'?'<div class="none">No novels by these writers on our shelf yet.</div>':'<div class="none">No novels set here on our shelf yet.</div>')}</section>
+  <section class="sec" id="snf"><h3>Non-fiction <span>${c.nf.length} ${c.nf.length===1?'book':'books'}</span></h3>${c.nf.length?c.nf.map(b=>bookHTML(b,c.kind==='born'&&{setId:byName[c.n]?.id},c.kind==='set'?c:null)).join(''):(c.kind==='born'?'<div class="none">No non-fiction by these writers on our shelf yet.</div>':'<div class="none">No non-fiction for this city on our shelf yet.</div>')}</section>
   ${c.kind==='set'?`<button class="sugg" data-suggest="${esc(c.n)}">Know a book set in ${esc(c.n)} that's missing? <b>Suggest it →</b></button>`:''}
   <p class="note">Years are first publication in the original language. As an Amazon Associate I earn from qualifying purchases.</p>`;
   document.getElementById('bk').onclick=()=>go(null);
 }
 body.addEventListener('click',e=>{
+  const also=e.target.closest('[data-also-here]');
+  if(also){
+    e.preventDefault();
+    openSuggest('',{
+      title:also.dataset.title,
+      author:also.dataset.author,
+      section:also.dataset.section
+    });
+    return;
+  }
   const b=e.target.closest('[data-c]');if(b)go(b.dataset.c);
   const sg=e.target.closest('[data-suggest]');if(sg)openSuggest(sg.dataset.suggest);
   const j=e.target.closest('[data-j]');if(j){e.preventDefault();document.getElementById('s'+j.dataset.j).scrollIntoView({behavior:'smooth'})}
@@ -1310,9 +1323,15 @@ scl.addEventListener('mousedown',e=>e.preventDefault());
 scl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){const o=cOpts[+b.dataset.i];pickCity(o.n,o.geo);sform.elements.title.focus()}});
 scq.addEventListener('blur',()=>setTimeout(closeCities,100));
 const say=(t,k)=>{smsg.textContent=t;smsg.className='msg on '+k};
-function openSuggest(city){
+function openSuggest(city,book){
   sform.reset();smsg.className='msg';ssend.disabled=false;ssend.textContent='Check & add';
-  pickCity(city||'');dlg.showModal();
+  pickCity(city||'');
+  if(book){
+    sform.elements.title.value=book.title||'';
+    sform.elements.author.value=book.author||'';
+    if(book.section)sform.elements.section.value=book.section;
+  }
+  dlg.showModal();
   (city?sform.elements.title:scq).focus();
 }
 document.getElementById('sgx').onclick=()=>dlg.close();
