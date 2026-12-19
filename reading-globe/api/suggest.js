@@ -228,9 +228,62 @@ module.exports = async function handler(req, res) {
     if (!place && !newPlace) return res.status(400).json({ status: 'rejected', message: 'Please pick a city or town from the suggestions as you type.' });
     if (!place) place = { name: city, books: [] };
 
-    // Look the book up.
+    // Look the book up in catalogues with supported programmatic access.
     const book = (await lookupOpenLibrary(title, author)) || (await lookupGoogleBooks(title, author));
-    if (!book) return res.status(200).json({ status: 'rejected', message: `We couldn't find “${title}” by ${author} in Open Library or Google Books. Check the spelling of the title and the author's name.` });
+    if (!book) {
+      // Goodreads has no public API keys for new integrations, and its Terms prohibit
+      // automated collection of book listings. Offer a reader-driven Goodreads check instead.
+      const goodreadsUrl = 'https://www.goodreads.com/search?q=' +
+        encodeURIComponent('"' + title + '" "' + author + '"') + '&search_type=books';
+
+      const alreadyListed = [...place.books, ...store.books.filter(x => x.city === city)]
+        .some(x => titleKey(x.title) === titleKey(title) && authorMatches(author, [x.author]));
+      if (alreadyListed) return res.status(200).json({
+        status: 'duplicate',
+        message: '“' + title + '” already appears on the ' + city + ' shelf.',
+      });
+
+      // First pass: ask the reader to check the exact title/author on Goodreads.
+      if (b.goodreadsConfirmed !== true && b.goodreadsConfirmed !== 'true') {
+        return res.status(200).json({
+          status: 'goodreads',
+          message: 'We couldn’t match “' + title + '” by ' + author +
+            ' in Open Library or Google Books. Check the exact title and author on Goodreads; if you find the matching book, send it for a quick city-setting review.',
+          goodreadsUrl,
+        });
+      }
+
+      // Goodreads confirmation is reader-supplied, not an API verification. Create an
+      // editorial issue instead of publishing the book automatically.
+      const reviewEntry = {
+        city, section, title, author, year: null,
+        note: note || 'A reader’s pick for ' + city + '.',
+        added: new Date().toISOString().slice(0, 10),
+        source: 'goodreads-manual',
+        evidence: 'reader-confirmed Goodreads listing; city setting pending human review',
+        ...(newPlace ? { place: newPlace } : {}),
+      };
+      const issue = await gh('/issues', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: 'Goodreads book suggestion: ' + title + ' (' + city + ')',
+          labels: ['book-suggestion'],
+          body:
+            'A reader confirmed that they found this exact title and author on Goodreads. Please verify the edition and whether the book is actually set in **' + city + '** before publishing.\n\n' +
+            '- **Title:** ' + title + '\n- **Author:** ' + author + '\n- **Year:** Not confirmed\n- **Section:** ' + section + '\n' +
+            '- **Goodreads search:** ' + goodreadsUrl + '\n' +
+            (newPlace ? '- **New place on the globe:** ' + city + ', ' + newPlace.country + ' (' + newPlace.lat + ', ' + newPlace.lon + ')\n' : '') +
+            '- **Reader’s note:** ' + (note || '—') + '\n\n' +
+            'Goodreads confirms the reader can find a matching listing; it does not prove the city setting. If the setting is confirmed, add this to reading-globe/suggestions.json under books and fill in the publication year:\n\n```json\n' +
+            JSON.stringify({ ...reviewEntry, evidence: 'manual review' }, null, 2) + '\n```',
+        }),
+      });
+      if (!issue.ok) throw new Error('Could not open Goodreads review issue: ' + issue.status);
+      return res.status(200).json({
+        status: 'review',
+        message: 'Thanks. “' + title + '” by ' + author + ' has been sent for human review. We’ll verify that it belongs on the ' + city + ' shelf before adding it to the globe.',
+      });
+    }
 
     // Already on the shelf?
     const listed = [...place.books, ...store.books.filter(x => x.city === city)]
