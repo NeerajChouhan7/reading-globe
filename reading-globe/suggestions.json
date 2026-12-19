@@ -1622,6 +1622,562 @@
       "added": "2026-12-19",
       "source": "curated expansion",
       "evidence": "editorial review"
+    },
+    {
+      "city": "Mumbai",
+      "section": "fiction",
+      "title": "No Presents Please",
+      "author": "Jayant Kaikini",
+      "year": 2017,
+      "note": "Sixteen translated stories move through Irani cafés, chawls, old cinemas and local trains, catching the lives of Mumbai's ordinary residents.",
+      "references": [
+        "https://www.tiltedaxispress.com/no-presents-please",
+        "https://hammockmag.com/11-books-that-reveal-new-sides-of-mumbai"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Mumbai",
+      "section": "fiction",
+      "title": "Ravan and Eddie",
+      "author": "Kiran Nagarkar",
+      "year": 1995,
+      "note": "Two boys grow up side by side in Central Works Department Chawl No. 17, where Byculla's Hindu and Catholic neighbours shape one another's lives.",
+      "references": [
+        "https://www.penguinrandomhouse.com/books/221970/ravan-and-eddie-by-kiran-nagarkar/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Mumbai",
+      "section": "fiction",
+      "title": "Bombay Balchão",
+      "author": "Jane Borges",
+      "year": 2021,
+      "note": "A tangle of Goan, Mangalorean and East Indian lives in Cavel, a small Catholic neighbourhood on Bombay's D'Lima Street.",
+      "references": [
+        "https://www.tripfiction.com/books/bombay-balchao/",
+        "https://books.google.com/books/about/BOMBAY_BALCHAO_PB.html?id=8JmJzQEACAAJ"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Mumbai",
+      "section": "fiction",
+      "title": "Milk Teeth",
+      "author": "Amrita Mahale",
+      "year": 2018,
+      "note": "A tender portrait of 1990s Mumbai, especially Matunga, remembered through friendships, changing neighbourhoods and a city remaking itself.",
+      "references": [
+        "https://bohemianbibliophile.com/4-books-set-in-mumbai-to-add-to-your-tbr/",
+        "https://www.bookreviewsgalore.wordpress.com/2019/11/16/top-10-mumbai-reads/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Kolkata",
+      "section": "nonfiction",
+      "title": "Calcutta Nights",
+      "author": "Hemendra Kumar Roy",
+      "year": 1923,
+      "note": "A first-person account of early twentieth-century Calcutta's night life, crime, pleasure and cosmopolitan streets, written under the pen name Meghnad Gupta and later translated from Bengali.",
+      "references": [
+        "https://niyogibooksindia.com/books/calcutta-nights/",
+        "https://www.rajatchaudhuri.net/p/translations.html"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Kolkata",
+      "section": "fiction",
+      "title": "Friends from College",
+      "author": "Devapriya Roy",
+      "year": 2019,
+      "note": "A nostalgic portrait of a generation growing up in 1990s Calcutta, first serialised as The Romantics of College Street.",
+      "references": [
+        "https://www.telegraphindia.com/my-kolkata/lifestyle/devdas-to-pather-panchali-here-are-some-of-bengals-serialised-novels/cid/1829852"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Chennai",
+      "section": "fiction",
+      "title": "The Illicit Happiness of Other People",
+      "author": "Manu Joseph",
+      "year": 2012,
+      "note": "A darkly comic mystery set in 1990s Madras, with its exam culture, middle-class families and young artists.",
+      "references": [
+        "https://www.hachette.co.uk/titles/manu-joseph/the-illicit-happiness-of-other-people/9781848543096/",
+        "https://dublinliteraryaward.ie/the-library/books/the-illicit-happiness-of-other-people/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Chennai",
+      "section": "fiction",
+      "title": "The Bridge Home",
+      "author": "Padma Venkatraman",
+      "year": 2019,
+      "note": "Four runaway children build a fragile home beneath a bridge while surviving on the streets of Chennai.",
+      "references": [
+        "https://studysc.org/node/2205",
+        "https://kidlitlibrary.com/books/the-bridge-home"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Chennai",
+      "section": "fiction",
+      "title": "The Healing",
+      "author": "Gita Aravamudan",
+      "year": 2008,
+      "note": "Several generations of a Chennai family confront old loves and unresolved conflicts as their ancestral home faces demolition.",
+      "references": [
+        "https://www.indianlink.com.au/a-tale-of-two-cities-3/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Chennai",
+      "section": "fiction",
+      "title": "No Onions Nor Garlic",
+      "author": "Srividya Natarajan",
+      "year": 2006,
+      "note": "A satirical campus novel that brings Chennai University, caste pride and the city's social worlds into a comic collision.",
+      "references": [
+        "https://www.penguin.co.in/book/no-onions-nor-garlic/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Chennai",
+      "section": "nonfiction",
+      "title": "Ashokamitran's Chennai",
+      "author": "Ashokamitran",
+      "year": 2003,
+      "note": "A district-by-district portrait of Madras/Chennai by one of its great Tamil writers, translated from Oru Parvayil Chennai Nagaram.",
+      "references": [
+        "https://chennaiinternationalbookfair.com/wp-content/uploads/2023/06/TNTBESC-Govt-Rights-catalog-2023-Vol-1.pdf#page=12"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Khandwa",
+      "section": "nonfiction",
+      "title": "A Long Way Home",
+      "author": "Saroo Brierley",
+      "year": 2013,
+      "note": "Saroo Brierley's memoir begins in Khandwa, where he was born, and follows his childhood separation and decades-long search to find his family again.",
+      "place": {
+        "country": "India",
+        "region": "Asia",
+        "lat": 21.82427,
+        "lon": 76.35086
+      },
+      "references": [
+        "https://saroobrierley.com/",
+        "https://www.penguin.co.in/book/a-long-way-home/",
+        "https://www.geonames.org/1267031/khandwa.html"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Lagos",
+      "section": "fiction",
+      "title": "Lagoon",
+      "author": "Nnedi Okorafor",
+      "year": 2014,
+      "note": "An alien arrival at Bar Beach sends three strangers through a Lagos alive with mythology, politics, music and competing futures.",
+      "references": [
+        "https://nnedi.com/books/lagoon/",
+        "https://hachetteindia.com/Home/bookdetails/Info/9781444762761/lagoon"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Lagos",
+      "section": "fiction",
+      "title": "Easy Motion Tourist",
+      "author": "Leye Adenle",
+      "year": 2016,
+      "note": "A crime novel that plunges into Victoria Island, police corruption and the hidden economies of contemporary Lagos.",
+      "references": [
+        "https://cassavarepublic.biz/product/easy-motion-tourist-paperback/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Lagos",
+      "section": "fiction",
+      "title": "Blackass",
+      "author": "Igoni Barrett",
+      "year": 2015,
+      "note": "A surreal city novel in which a Lagos man wakes up white and moves through the Island and Mainland with a changed identity.",
+      "references": [
+        "https://businessday.ng/art-and-travel/article/to-discover-lagos-read-these-5-books/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Lagos",
+      "section": "fiction",
+      "title": "Arrows of Rain",
+      "author": "Okey Ndibe",
+      "year": 2000,
+      "note": "Set in Langa, a fictional city the author describes as a thinly disguised Lagos, with Bar Beach and the city's social divisions in view.",
+      "references": [
+        "https://wordswithoutborders.org/read/article/2017-12/the-city-and-the-writer-in-lagos-with-okey-ndibe/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Karachi",
+      "section": "fiction",
+      "title": "Our Lady of Alice Bhatti",
+      "author": "Mohammed Hanif",
+      "year": 2011,
+      "note": "A nurse from Karachi's French Colony works in a chaotic public hospital, bringing the city's class, caste and religious tensions close.",
+      "references": [
+        "https://www.penguinrandomhouse.com/books/216828/our-lady-of-alice-bhatti-by-mohammed-hanif/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Karachi",
+      "section": "fiction",
+      "title": "The Scatter Here Is Too Great",
+      "author": "Bilal Tanweer",
+      "year": 2014,
+      "note": "A chorus of Karachi voices converges around a bomb blast at a station in the heart of the city.",
+      "references": [
+        "https://www.dawn.com/news/1561778",
+        "https://www.tripfiction.com/books/scatter-great/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Karachi",
+      "section": "fiction",
+      "title": "In the City by the Sea",
+      "author": "Kamila Shamsie",
+      "year": 1998,
+      "note": "Seen through an eleven-year-old boy, Karachi's family life is ruptured when his uncle, a dissenting politician, is arrested.",
+      "references": [
+        "https://www.bloomsbury.com/in/in-the-city-by-the-sea-9781408888247/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Karachi",
+      "section": "nonfiction",
+      "title": "Karachi Vice",
+      "author": "Samira Shackle",
+      "year": 2021,
+      "note": "A reported journey through Karachi in the company of residents who explain how the city works, survives and changes.",
+      "references": [
+        "https://www.penguinrandomhouse.com/books/692445/karachi-vice-by-samira-shackle/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Beirut",
+      "section": "fiction",
+      "title": "The Story of Zahra",
+      "author": "Hanan al-Shaykh",
+      "year": 1980,
+      "note": "A young woman's life and relationships unfold in Beirut as the city is torn apart by civil war.",
+      "references": [
+        "https://www.penguinrandomhouse.com/books/2596/the-story-of-zahra-by-hanan-al-shaykh/9780385472067/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Beirut",
+      "section": "fiction",
+      "title": "Beirut Noir",
+      "author": "Iman Humaydan (editor)",
+      "year": 2016,
+      "note": "A neighbourhood-by-neighbourhood anthology by writers who know the city from within, rather than through an outsider's gaze.",
+      "references": [
+        "https://www.akashicbooks.com/catalog/beirut-noir/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Cairo",
+      "section": "nonfiction",
+      "title": "Taxi",
+      "author": "Khaled Al Khamissi",
+      "year": 2006,
+      "note": "Conversations with Cairo taxi drivers turn everyday rides into a street-level portrait of the city and its politics.",
+      "references": [
+        "https://calencyclopedia.ewanacenter.org/cairo/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Cairo",
+      "section": "fiction",
+      "title": "Khan al-Khalili",
+      "author": "Naguib Mahfouz",
+      "year": 1945,
+      "note": "A family moves to Cairo's Khan al-Khalili street during the Second World War, making the neighbourhood itself central to the novel.",
+      "references": [
+        "https://calencyclopedia.ewanacenter.org/cairo/",
+        "https://guides.libraries.emory.edu/c.php?g=1229031&p=9719900"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Cairo",
+      "section": "fiction",
+      "title": "Metro",
+      "author": "Magdy El Shafee",
+      "year": 2008,
+      "note": "An underground graphic novel about two young men navigating Cairo's corruption, inequality and everyday pressures.",
+      "references": [
+        "https://calencyclopedia.ewanacenter.org/cairo/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Cairo",
+      "section": "fiction",
+      "title": "The Use of Life",
+      "author": "Ahmed Naji",
+      "year": 2014,
+      "note": "A graphic novel that follows young people through Cairo before the city is transformed by a series of disasters.",
+      "references": [
+        "https://calencyclopedia.ewanacenter.org/cairo/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Cairo",
+      "section": "fiction",
+      "title": "The Book of Cairo",
+      "author": "Raph Cormack and Marina Warner (editors)",
+      "year": 2019,
+      "note": "A short-story collection by Egyptian writers that maps the city through its neighbourhoods, voices and contradictions.",
+      "references": [
+        "https://calencyclopedia.ewanacenter.org/cairo/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Algiers",
+      "section": "fiction",
+      "title": "The Star of Algiers",
+      "author": "Aziz Chouaki",
+      "year": 2002,
+      "note": "A young Kabyle musician's ambitions unravel as violence and corruption bring Algiers to a standstill.",
+      "references": [
+        "https://www.graywolfpress.org/books/star-algiers",
+        "https://academic.macmillan.com/academictrade/9781555974121/thestarofalgiers/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Algiers",
+      "section": "fiction",
+      "title": "Rue Darwin",
+      "author": "Boualem Sansal",
+      "year": 2011,
+      "note": "A return to Rue Darwin in Belcourt, Algiers, becomes a journey through childhood, family secrets and the city's difficult history.",
+      "references": [
+        "https://calencyclopedia.ewanacenter.org/algiers/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Algiers",
+      "section": "fiction",
+      "title": "Sustarah",
+      "author": "Hanan Boukhalalah",
+      "year": 2019,
+      "note": "A love story set in the poor Sustarah neighbourhood in central Algiers, where online encounters reshape everyday life.",
+      "references": [
+        "https://calencyclopedia.ewanacenter.org/algiers/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Dhaka",
+      "section": "fiction",
+      "title": "The Black Coat",
+      "author": "Neamat Imam",
+      "year": 2013,
+      "note": "In post-independence Dhaka, a journalist turns a young man into a fake Sheikh Mujib and exploits the politics of the city's poorest residents.",
+      "references": [
+        "https://www.penguin.co.in/book/the-black-coat/",
+        "https://neamatimam.com/books/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Manila",
+      "section": "fiction",
+      "title": "Smaller and Smaller Circles",
+      "author": "F.H. Batacan",
+      "year": 2002,
+      "note": "Two Jesuit priests investigate murders around the Payatas dump in Quezon City, exposing the inequalities and institutions of metropolitan Manila.",
+      "references": [
+        "https://www.penguinrandomhouse.com/books/238067/smaller-and-smaller-circles-by-fh-batacan/",
+        "https://www.publishersweekly.com/978-1-61695-398-0"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Bangkok",
+      "section": "fiction",
+      "title": "Bangkok Wakes to Rain",
+      "author": "Pitchaya Sudbanthad",
+      "year": 2019,
+      "note": "Lives across generations intersect around one Bangkok house, revealing a capital remade by water, memory and time.",
+      "references": [
+        "https://www.penguinrandomhouse.com/books/566672/bangkok-wakes-to-rain-by-pitchaya-sudbanthad/9780525534778/",
+        "https://hachetteindia.com/Home/bookdetails/Info/9781473677241/bangkok-wakes-to-rain"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Cape Town",
+      "section": "fiction",
+      "title": "The Quiet Violence of Dreams",
+      "author": "K. Sello Duiker",
+      "year": 2001,
+      "note": "A portrait of Cape Town through a young man's journey across Woodstock, Observatory, Sea Point, De Waterkant and the city's less visible communities.",
+      "references": [
+        "https://www.stevenson.info/exhibition/949",
+        "https://www.goethe.de/ins/za/de/bib/bdm/bm24/j74.html"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Nairobi",
+      "section": "fiction",
+      "title": "The Cockroach Dance",
+      "author": "Meja Mwangi",
+      "year": 1979,
+      "note": "A 1970s Nairobi apartment building becomes a vivid urban world of workers, hawkers, neighbours and city bureaucracy.",
+      "references": [
+        "https://www.paukwa.or.ke/story-series/kereads/the-cockroach-dance/",
+        "https://books.google.com/books/about/The_Cockroach_Dance.html?id=to6ovQ8TGCAC"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Glasgow",
+      "section": "fiction",
+      "title": "Poor Things",
+      "author": "Alasdair Gray",
+      "year": 1992,
+      "note": "A strange Victorian Glasgow comes alive through its medical theatres, class hierarchies and eccentric social worlds.",
+      "references": [
+        "https://www.bloomsbury.com/in/poor-things-9780747562283/"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Kyiv",
+      "section": "fiction",
+      "title": "The City",
+      "author": "Valerian Pidmohylny",
+      "year": 1928,
+      "note": "A landmark Ukrainian urban novel: a young man arrives in Kyiv from the provinces and is transformed by the capital.",
+      "references": [
+        "https://www.jstor.org/stable/jj.30019281",
+        "https://ukrainian-pages.com/en/products/the-city-2"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Bogotá",
+      "section": "fiction",
+      "title": "Satanás",
+      "author": "Mario Mendoza",
+      "year": 2002,
+      "note": "Interwoven lives meet in La Candelaria, Bogotá's colonial quarter, in a novel that won the Biblioteca Breve Prize.",
+      "references": [
+        "https://www.planetadelibros.com/libro-satanas/13042"
+      ],
+      "added": "2026-12-19",
+      "source": "curated hidden-gem research",
+      "evidence": "editorially researched; see references"
     }
   ]
 }
