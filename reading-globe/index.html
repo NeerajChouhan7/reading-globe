@@ -176,7 +176,7 @@ button,input{font:inherit;color:inherit}
   <form id="sugf" novalidate>
     <h2 id="sugh">Suggest a book</h2>
     <p class="sub">Know a book set in a city or town? Any place in the world works. We check Open Library and Google Books first. If it isn't listed there, you can check Goodreads and send a matching book for a quick human review.</p>
-    <div class="cfield"><label for="sgcityq">City</label><div class="cbox"><input id="sgcityq" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sgcl" placeholder="Start typing any city or town…" autocomplete="off" spellcheck="false"><input type="hidden" name="city" id="sgcity"><input type="hidden" name="geoId" id="sggeo"><div class="cl" id="sgcl" role="listbox" aria-label="Matching cities"></div></div></div>
+    <div class="cfield"><label for="sgcityq">City</label><div class="cbox"><input id="sgcityq" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sgcl" placeholder="Start typing any city or town…" autocomplete="off" spellcheck="false"><input type="hidden" name="city" id="sgcity"><input type="hidden" name="geoId" id="sggeo"><input type="hidden" name="sourceCity" id="sgsourcecity"><div class="cl" id="sgcl" role="listbox" aria-label="Matching cities"></div></div></div>
     <label>Title <input type="text" name="title" required maxlength="160" autocomplete="off" placeholder="Book title"></label>
     <label>Author <input type="text" name="author" required maxlength="120" autocomplete="off" placeholder="Author's name"></label>
     <fieldset><legend>Section</legend><label><input type="radio" name="section" value="fiction" checked> Fiction</label><label><input type="radio" name="section" value="nonfiction"> Non-fiction</label></fieldset>
@@ -1327,16 +1327,22 @@ const say=(t,k)=>{smsg.textContent=t;smsg.className='msg on '+k};
 function openSuggest(city,book){
   sform.reset();smsg.className='msg';ssend.disabled=false;ssend.textContent='Check & add';
   const heading=document.getElementById('sugh'),intro=dlg.querySelector('.sub');
+  const cityLabel=document.querySelector('label[for="sgcityq"]');
   pickCity(city||'');
   if(book){
-    heading.textContent='Suggest another city for this book';
-    intro.textContent='This book already appears on '+(book.sourceCity||'another city shelf')+'. Choose another city where its story is also set. We will verify the new city before adding it.';
+    heading.textContent='Add this book to another city';
+    intro.textContent='The book will stay on '+(book.sourceCity||'its current shelf')+' and, once verified, also appear in the city you choose below.';
+    cityLabel.textContent='Also set in which city?';
+    scq.placeholder='Choose the other city or town…';
     sform.elements.title.value=book.title||'';
     sform.elements.author.value=book.author||'';
+    sform.elements.sourceCity.value=book.sourceCity||'';
     if(book.section)sform.elements.section.value=book.section;
   }else{
     heading.textContent='Suggest a book';
     intro.textContent="Know a book set in a city or town? Any place in the world works. We check Open Library and Google Books first. If it isn't listed there, you can check Goodreads and send a matching book for a quick human review.";
+    cityLabel.textContent='City';
+    scq.placeholder='Start typing any city or town…';
   }
   dlg.showModal();
   (city?sform.elements.title:scq).focus();
@@ -1373,7 +1379,14 @@ async function sendSuggestion(formData){
       return;
     }
     say(j.message||'Done.',j.status==='added'?'ok':j.status==='review'||j.status==='duplicate'?'warn':'bad');
-    if(j.status==='added'&&j.book){addBook(j.book);refresh();ssend.textContent='Added ✓';return}
+    if(j.status==='added'&&j.book){
+      addBook(j.book);ssend.textContent='Added ✓';
+      if(formData.sourceCity&&byName[j.book.city]){
+        dlg.close();
+        go(byName[j.book.city].id);
+      }else refresh();
+      return;
+    }
     if(j.status==='review'||j.status==='duplicate'){ssend.textContent=j.status==='review'?'Sent for review':'Already listed';return}
   }catch(_){say("Couldn't reach the server. Check your connection and try again.",'bad')}
   ssend.disabled=false;ssend.textContent='Check & add';
