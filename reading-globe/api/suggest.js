@@ -267,7 +267,7 @@ module.exports = async function handler(req, res) {
         method: 'POST',
         body: JSON.stringify({
           title: 'Goodreads book suggestion: ' + title + ' (' + city + ')',
-          labels: ['book-suggestion'],
+          labels: ['enhancement'],
           body:
             'A reader confirmed that they found this exact title and author on Goodreads. Please verify the edition and whether the book is actually set in **' + city + '** before publishing.\n\n' +
             '- **Title:** ' + title + '\n- **Author:** ' + author + '\n- **Year:** Not confirmed\n- **Section:** ' + section + '\n' +
@@ -311,7 +311,7 @@ module.exports = async function handler(req, res) {
         method: 'POST',
         body: JSON.stringify({
           title: `Book suggestion: ${book.title} (${city})`,
-          labels: ['book-suggestion'],
+          labels: ['enhancement'],
           body: `A reader suggested a book the globe couldn't confirm is set in **${city}**.\n\n` +
             `- **Title:** ${book.title}\n- **Author:** ${book.author}\n- **Year:** ${book.year || '?'}\n- **Section:** ${section}\n` +
             (newPlace ? `- **New place on the globe:** ${city}, ${newPlace.country} (${newPlace.lat}, ${newPlace.lon})\n` : '') +
@@ -343,7 +343,20 @@ module.exports = async function handler(req, res) {
     }
     throw new Error('Commit kept conflicting');
   } catch (err) {
-    console.error(err);
-    return res.status(502).json({ status: 'error', message: 'Something went wrong on our side. Please try again in a minute.' });
+    console.error('Reading Globe suggestion error:', err);
+    const detail = String(err?.message || '');
+    if (/GitHub \/issues → 403|GitHub \/issues → 404/.test(detail)) {
+      return res.status(502).json({
+        status: 'error',
+        message: 'We found the book, but could not create its review request. Check that the Vercel GITHUB_TOKEN has Issues: Read and write permission, then redeploy.',
+      });
+    }
+    if (/GitHub \/issues → 422/.test(detail)) {
+      return res.status(502).json({
+        status: 'error',
+        message: 'We found the book, but GitHub rejected the review request. Please try again; the review queue configuration needs attention.',
+      });
+    }
+    return res.status(502).json({ status: 'error', message: 'Something went wrong while saving the review request. Please try again in a minute.' });
   }
 };
