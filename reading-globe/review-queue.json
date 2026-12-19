@@ -1,0 +1,25 @@
+{
+  "books": [
+    {
+      "city": "Silchar",
+      "section": "fiction",
+      "title": "Until Our Voices Meet",
+      "author": "Biswatosh Sinha",
+      "year": null,
+      "note": "A reader’s pick for Silchar.",
+      "added": "2026-12-19",
+      "source": "goodreads-manual",
+      "evidence": "reader-confirmed Goodreads listing; city setting pending human review",
+      "goodreadsUrl": "https://www.goodreads.com/search?q=%22Until%20Our%20Voices%20Meet%22%20%22Biswatosh%20Sinha%22&search_type=books",
+      "place": {
+        "country": "India",
+        "region": "Asia",
+        "lat": 24.827,
+        "lon": 92.798,
+        "geoId": 1256287
+      },
+      "reviewStatus": "pending",
+      "reviewSubmittedAt": "2026-12-19T11:19:59.823Z"
+    }
+  ]
+}
