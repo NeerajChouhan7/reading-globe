@@ -165,20 +165,23 @@ button,input{font:inherit;color:inherit}
 #sug .msg.warn{background:light-dark(#fff3dc,#3a2e14);color:light-dark(#7a4b00,#f3cf86)}
 #sug .msg.bad{background:light-dark(#ffe6e2,#3d1a16);color:light-dark(#a12a1a,#ffb4a8)}
 #sug .fine{font-size:12px;color:var(--mute);margin:0}
+#sug .msg .gr-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+#sug .msg .gr-actions a{color:inherit;text-decoration:underline;font-weight:600}
+#sug .msg .gr-actions .btn{height:auto;min-height:36px;padding:7px 12px;margin:0;font-size:13px;white-space:normal}
 </style>
 <dialog id="sug" aria-labelledby="sugh">
   <form id="sugf" novalidate>
     <h2 id="sugh">Suggest a book</h2>
-    <p class="sub">Know a book set in a city or town? Any place in the world works. We check the book against Open Library and Google Books, and if it's real and set there, it goes straight onto the globe.</p>
+    <p class="sub">Know a book set in a city or town? Any place in the world works. We check Open Library and Google Books first. If it isn't listed there, you can check Goodreads and send a matching book for a quick human review.</p>
     <div class="cfield"><label for="sgcityq">City</label><div class="cbox"><input id="sgcityq" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sgcl" placeholder="Start typing any city or town…" autocomplete="off" spellcheck="false"><input type="hidden" name="city" id="sgcity"><input type="hidden" name="geoId" id="sggeo"><div class="cl" id="sgcl" role="listbox" aria-label="Matching cities"></div></div></div>
     <label>Title <input type="text" name="title" required maxlength="160" autocomplete="off" placeholder="Book title"></label>
     <label>Author <input type="text" name="author" required maxlength="120" autocomplete="off" placeholder="Author's name"></label>
     <fieldset><legend>Section</legend><label><input type="radio" name="section" value="fiction" checked> Fiction</label><label><input type="radio" name="section" value="nonfiction"> Non-fiction</label></fieldset>
     <label>Why this book? <small>Optional, one line, shown on the site</small><textarea name="note" maxlength="160" placeholder="What it captures about the city"></textarea></label>
     <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-    <p class="msg" id="sgmsg" role="status" aria-live="polite"></p>
+    <div class="msg" id="sgmsg" role="status" aria-live="polite"></div>
     <div class="acts"><button type="button" class="btn ghost" id="sgx">Close</button><button type="submit" class="btn" id="sgsend">Check &amp; add</button></div>
-    <p class="fine">Only books we can verify are added. Ones we can't place in the city are sent for a quick human review.</p>
+    <p class="fine">Books not found in the main catalogues can be checked on Goodreads. Goodreads matches are sent for a human review of the city setting before publication.</p>
   </form>
 </dialog>
 
@@ -1314,21 +1317,47 @@ function openSuggest(city){
 }
 document.getElementById('sgx').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+function showGoodreadsFallback(result,formData){
+  say(result.message||'Check Goodreads for this title and author.','warn');
+  let url;
+  try{
+    const u=new URL(result.goodreadsUrl);
+    if(u.origin!=='https://www.goodreads.com'||u.pathname!=='/search')throw new Error('Unexpected Goodreads URL');
+    url=u.href;
+  }catch(_){return say('The Goodreads search link could not be opened. Please try again.','bad')}
+  const actions=document.createElement('div');actions.className='gr-actions';
+  const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Search Goodreads';
+  const confirm=document.createElement('button');confirm.type='button';confirm.className='btn ghost';
+  confirm.textContent='I found the exact book — send for review';
+  confirm.addEventListener('click',()=>sendSuggestion({...formData,goodreadsConfirmed:true}));
+  actions.append(link,confirm);
+  smsg.append(document.createElement('br'),actions);
+}
+async function sendSuggestion(formData){
+  const confirmed=!!formData.goodreadsConfirmed;
+  ssend.disabled=true;
+  ssend.textContent=confirmed?'Sending…':'Checking…';
+  say(confirmed?'Sending the Goodreads match for a human city-setting review…':'Checking Open Library and Google Books…','warn');
+  try{
+    const r=await fetch(SUGGEST_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(formData)});
+    const j=await r.json().catch(()=>({status:'error',message:'Something went wrong. Please try again.'}));
+    if(j.status==='goodreads'&&j.goodreadsUrl){
+      ssend.disabled=false;ssend.textContent='Check & add';
+      showGoodreadsFallback(j,formData);
+      return;
+    }
+    say(j.message||'Done.',j.status==='added'?'ok':j.status==='review'||j.status==='duplicate'?'warn':'bad');
+    if(j.status==='added'&&j.book){addBook(j.book);refresh();ssend.textContent='Added ✓';return}
+    if(j.status==='review'||j.status==='duplicate'){ssend.textContent=j.status==='review'?'Sent for review':'Already listed';return}
+  }catch(_){say("Couldn't reach the server. Check your connection and try again.",'bad')}
+  ssend.disabled=false;ssend.textContent='Check & add';
+}
 sform.addEventListener('submit',async e=>{
   e.preventDefault();
   const f=Object.fromEntries(new FormData(sform));if(!f.geoId)delete f.geoId;
   if(!f.city){scq.focus();return say(scq.value.trim()?'Pick the place from the suggestions as you type.':'Please type a city or town.','bad')}
   if(f.title.trim().length<2||f.author.trim().length<2)return say('Please give the title and the author.','bad');
-  ssend.disabled=true;ssend.textContent='Checking…';say('Looking the book up in Open Library and Google Books…','warn');
-  try{
-    const r=await fetch(SUGGEST_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(f)});
-    const j=await r.json().catch(()=>({status:'error',message:'Something went wrong. Please try again.'}));
-    say(j.message||'Done.',j.status==='added'?'ok':j.status==='review'||j.status==='duplicate'?'warn':'bad');
-    if(j.status==='added'&&j.book){addBook(j.book);refresh();ssend.textContent='Added ✓';return}
-    if(j.status==='review'||j.status==='duplicate'){ssend.textContent='Sent';return}
-  }catch(_){say("Couldn't reach the server. Check your connection and try again.",'bad')}
-  ssend.disabled=false;ssend.textContent='Check & add';
-});
+  sendSuggestion(f);
 
 /* ---------- world data ---------- */
 const load=document.getElementById('load');
