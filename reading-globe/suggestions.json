@@ -2607,6 +2607,142 @@
       "added": "2026-12-19",
       "source": "curated hidden-gem research",
       "evidence": "editorially researched; see references"
+    },
+    {
+      "city": "Tbilisi",
+      "section": "fiction",
+      "title": "The Pear Field",
+      "author": "Nana Ekvtimishvili",
+      "year": 2015,
+      "note": "A teenager tries to protect a younger child at a neglected residential school on the outskirts of 1990s Tbilisi.",
+      "place": {
+        "country": "Georgia",
+        "region": "Asia",
+        "lat": 41.7151,
+        "lon": 44.8271
+      },
+      "added": "2026-12-25",
+      "source": "curated expansion",
+      "evidence": "The Booker Prizes and Peirene Press identify the school and story as being on the outskirts of Tbilisi: https://thebookerprizes.com/the-booker-library/books/the-pear-field ; https://www.peirenepress.com/shop/books/peirene-no-33-pear-field/"
+    },
+    {
+      "city": "Tbilisi",
+      "section": "fiction",
+      "title": "The Southern Elephant",
+      "author": "Archil Kikodze",
+      "year": 2017,
+      "note": "An urban novel unfolding over one day as its narrator wanders Tbilisi and reckons with his past.",
+      "place": {
+        "country": "Georgia",
+        "region": "Asia",
+        "lat": 41.7151,
+        "lon": 44.8271
+      },
+      "added": "2026-12-25",
+      "source": "curated expansion",
+      "evidence": "Georgian National Book Center and Sulakauri Publishing Rights Guide describe the novel's action in Tbilisi: https://book.gov.ge/en/book/southern-elephant/207/ ; https://rights.sulakauri.ge/services-item/the-southern-elephant/"
+    },
+    {
+      "city": "Tbilisi",
+      "section": "fiction",
+      "title": "The Eighth Life (for Brilka)",
+      "author": "Nino Haratischvili",
+      "year": 2014,
+      "note": "A sweeping Georgian family saga whose framing narrative begins in Tbilisi in 2006 and ranges across a century.",
+      "place": {
+        "country": "Georgia",
+        "region": "Asia",
+        "lat": 41.7151,
+        "lon": 44.8271
+      },
+      "added": "2026-12-25",
+      "source": "curated expansion",
+      "evidence": "Publishers Weekly places the framing narrative in Tbilisi; Scribe provides publisher details: https://www.publishersweekly.com/9781950354146 ; https://scribepublications.com/books/the-eighth-life_9781950354153"
+    },
+    {
+      "city": "Tbilisi",
+      "section": "fiction",
+      "title": "The Book of Tbilisi: A City in Short Fiction",
+      "author": "Becca Parkinson & Gvantsa Jobava (eds.)",
+      "year": 2017,
+      "note": "Ten contemporary Georgian short stories rooted in Tbilisi and its recent history.",
+      "place": {
+        "country": "Georgia",
+        "region": "Asia",
+        "lat": 41.7151,
+        "lon": 44.8271
+      },
+      "added": "2026-12-25",
+      "source": "curated expansion",
+      "evidence": "Comma Press publisher page identifies the anthology and its ten Tbilisi-set stories: https://commapress.co.uk/books/the-book-of-tbilisi"
+    },
+    {
+      "city": "Tunis",
+      "section": "fiction",
+      "title": "The Pillar of Salt",
+      "author": "Albert Memmi",
+      "year": 1953,
+      "note": "A semi-autobiographical novel about a Jewish boy growing up in the Tunis ghetto under French colonial rule.",
+      "place": {
+        "country": "Tunisia",
+        "region": "Africa",
+        "lat": 36.8065,
+        "lon": 10.1815
+      },
+      "added": "2026-12-25",
+      "source": "curated expansion",
+      "evidence": "University of Pennsylvania Libraries' Tunisia reading guide and Penguin UK identify the Jewish neighbourhood of Tunis: https://guides.library.upenn.edu/alumnitravelreading/tunisia ; https://www.penguin.co.uk/authors/325673/albert-memmi"
+    },
+    {
+      "city": "Tunis",
+      "section": "fiction",
+      "title": "Sleepless Nights",
+      "author": "Ali Douagi",
+      "year": 1969,
+      "note": "A short-story collection observing ordinary and marginal lives in the streets and cafés of Tunis under French rule.",
+      "place": {
+        "country": "Tunisia",
+        "region": "Africa",
+        "lat": 36.8065,
+        "lon": 10.1815
+      },
+      "added": "2026-12-25",
+      "source": "curated expansion",
+      "evidence": "University of Pennsylvania Libraries and the Tunisian National Library describe the stories as life in Tunis: https://guides.library.upenn.edu/alumnitravelreading/tunisia ; https://www.bibliotheque.nat.tn/KHNU/detailstatic.aspx?RSC_BASE=SYRACUSE&RSC_DOCID=795879&TITLE=sleepless-nights"
+    },
+    {
+      "city": "Taipei",
+      "section": "fiction",
+      "title": "Notes of a Crocodile",
+      "author": "Qiu Miaojin",
+      "year": 1994,
+      "note": "A cult coming-of-age novel about queer university students navigating love and identity in late-1980s Taipei.",
+      "place": {
+        "country": "Taiwan",
+        "region": "Asia",
+        "lat": 25.033,
+        "lon": 121.5654
+      },
+      "added": "2026-12-25",
+      "source": "curated expansion",
+      "evidence": "Penguin Random House and Taiwan Cinema explicitly identify late-1980s Taipei as the setting: https://www.penguinrandomhouse.com/books/547269/notes-of-a-crocodile-by-qiu-miaojin-translated-from-the-chinese-by-bonnie-huie/ ; https://taiwancinema.bamid.gov.tw/ImageData/320/2021/88421/10157.pdf"
+    },
+    {
+      "city": "Auckland",
+      "section": "fiction",
+      "title": "Isobar Precinct",
+      "author": "Angelique Kasmara",
+      "year": 2021,
+      "note": "A speculative crime novel set across inner-city Auckland, from Karangahape Road to Symonds Street Cemetery.",
+      "place": {
+        "country": "New Zealand",
+        "region": "Oceania",
+        "lat": -36.8509,
+        "lon": 174.7645
+      },
+      "added": "2026-12-25",
+      "source": "curated expansion",
+      "evidence": "Academy of New Zealand Literature and The Cuba Press identify the novel's Auckland settings and publication details: https://www.anzliterature.com/anzl-review/isobar-precinct-by-angelique-kasmara/ ; https://thecubapress.nz/shop/isobar-precinct/"
     }
   ]
 }
